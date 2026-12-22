@@ -1,0 +1,451 @@
+import { PICTURE_STORIES } from './stories.js';
+import { renderPictureFrame } from './illustrations.js';
+import { pictureAudio } from './audio.js';
+
+const STORAGE_KEY = 'ke-chuyen-theo-tranh-v1';
+
+const $ = (sel) => document.querySelector(sel);
+const $$ = (sel) => Array.from(document.querySelectorAll(sel));
+
+const state = {
+  theme: 'all',
+  currentStory: null,
+  mode: 'read', // 'read' | 'order' | 'create'
+  frameIdx: 0,
+  hideCaption: false,
+  orderPool: [],
+  orderPicked: [],
+  recordingKey: null,
+  progress: loadProgress(),
+};
+
+function loadProgress() {
+  try {
+    const raw = window.localStorage.getItem(STORAGE_KEY);
+    if (!raw) return { completedStoryIds: [], puzzleSolvedIds: [], customCaptions: {}, stars: 0 };
+    const p = JSON.parse(raw);
+    return {
+      completedStoryIds: Array.isArray(p.completedStoryIds) ? p.completedStoryIds : [],
+      puzzleSolvedIds: Array.isArray(p.puzzleSolvedIds) ? p.puzzleSolvedIds : [],
+      customCaptions: p.customCaptions && typeof p.customCaptions === 'object' ? p.customCaptions : {},
+      stars: Number(p.stars) || 0,
+    };
+  } catch {
+    return { completedStoryIds: [], puzzleSolvedIds: [], customCaptions: {}, stars: 0 };
+  }
+}
+
+function saveProgress() {
+  try {
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state.progress));
+  } catch { /* ignore */ }
+}
+
+function showToast(msg) {
+  const el = $('#toast');
+  el.textContent = msg;
+  el.hidden = false;
+  clearTimeout(showToast._t);
+  showToast._t = setTimeout(() => { el.hidden = true; }, 2500);
+}
+
+function updateStatsUI() {
+  const done = state.progress.completedStoryIds.length;
+  const solved = state.progress.puzzleSolvedIds.length;
+  const total = PICTURE_STORIES.length;
+  $('#topDoneCount').textContent = `${done}/${total}`;
+  $('#topStarCount').textContent = String(state.progress.stars);
+  $('#heroDoneStories').textContent = `${done} / ${total}`;
+  $('#heroSolvedPuzzles').textContent = `${solved} / ${total}`;
+
+  if (done === 0) {
+    $('#heroNote').textContent = 'Chọn một bộ tranh bên dưới để bắt đầu hành trình kể chuyện nhé!';
+  } else if (done < total) {
+    $('#heroNote').textContent = `Giỏi quá! Bé đã khám phá ${done}/${total} bộ tranh và gom ${state.progress.stars} sao ⭐`;
+  } else {
+    $('#heroNote').textContent = 'Hoan hô! Bé đã hoàn thành cả 8 bộ tranh truyện rồi đó 🏆';
+  }
+}
+
+function renderBookGrid() {
+  const grid = $('#bookGrid');
+  const doneSet = new Set(state.progress.completedStoryIds);
+  const solvedSet = new Set(state.progress.puzzleSolvedIds);
+
+  const list = PICTURE_STORIES.filter((s) => state.theme === 'all' || s.theme === state.theme);
+
+  grid.innerHTML = list
+    .map((story) => {
+      const isDone = doneSet.has(story.id);
+      const isSolved = solvedSet.has(story.id);
+      return `
+        <article class="book-card" data-story-id="${story.id}" tabindex="0" role="button" aria-label="Mở bộ tranh ${story.title}">
+          <div class="book-thumb">
+            ${renderPictureFrame(story.id, 0)}
+            <div class="book-badges">
+              <span class="b-pill">${story.emoji} 4 tranh</span>
+              ${isDone ? '<span class="b-pill done">✓ Đã đọc</span>' : ''}
+            </div>
+          </div>
+          <div class="book-body">
+            <h3 class="book-title">${story.title}</h3>
+            <p class="book-desc">${story.description}</p>
+            <div class="book-meta">
+              <span>${story.themeLabel} · ${story.age}</span>
+              <span>${isSolved ? '🧩⭐' : '📖'}</span>
+            </div>
+          </div>
+        </article>
+      `;
+    })
+    .join('');
+
+  $$('.book-card', grid).forEach((card) => {
+    const open = () => openStory(card.dataset.storyId);
+    card.addEventListener('click', open);
+    card.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        open();
+      }
+    });
+  });
+}
+
+function openStory(storyId) {
+  const story = PICTURE_STORIES.find((s) => s.id === storyId);
+  if (!story) return;
+
+  pictureAudio.stopSpeak();
+  state.currentStory = story;
+  state.mode = 'read';
+  state.frameIdx = 0;
+  state.hideCaption = false;
+
+  $('#libraryView').hidden = true;
+  $('#storyView').hidden = false;
+  $('#storyTitle').textContent = `${story.emoji} ${story.title}`;
+  $('#storyAge').textContent = story.age;
+
+  switchMode('read');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function closeStory() {
+  pictureAudio.stopSpeak();
+  state.currentStory = null;
+  $('#storyView').hidden = true;
+  $('#libraryView').hidden = false;
+  updateStatsUI();
+  renderBookGrid();
+}
+
+function switchMode(mode) {
+  pictureAudio.stopSpeak();
+  state.mode = mode;
+
+  $$('.mode-tab').forEach((tab) => {
+    const active = tab.dataset.mode === mode;
+    tab.classList.toggle('active', active);
+    tab.setAttribute('aria-selected', String(active));
+  });
+
+  $('#modeRead').hidden = mode !== 'read';
+  $('#modeOrder').hidden = mode !== 'order';
+  $('#modeCreate').hidden = mode !== 'create';
+
+  if (mode === 'read') renderReadMode();
+  if (mode === 'order') initOrderPuzzle();
+  if (mode === 'create') renderCreateMode();
+}
+
+/* ============ CHẾ ĐỘ 1: XEM TRANH & NGHE KỂ ============ */
+function renderReadMode() {
+  const story = state.currentStory;
+  if (!story) return;
+
+  const idx = state.frameIdx;
+  const frame = story.frames[idx];
+  const total = story.frames.length;
+
+  $('#frameCounter').textContent = `Tranh ${idx + 1} / ${total}`;
+  const svgBox = $('#readSvgContainer');
+  svgBox.innerHTML = renderPictureFrame(story.id, idx);
+  $('#hotspotTip').textContent = '💡 Mẹo: Chạm vào nhân vật hoặc đồ vật trong tranh để nghe gợi ý vui nhé!';
+
+  // Gắn sự kiện hotspot trong SVG
+  $$('.hotspot', svgBox).forEach((node) => {
+    node.addEventListener('click', () => {
+      const hint = node.getAttribute('data-hint');
+      if (!hint) return;
+      pictureAudio.sfxPop();
+      $('#hotspotTip').textContent = `✨ ${hint}`;
+      pictureAudio.speak(hint);
+    });
+  });
+
+  $('#readCaption').textContent = frame.caption;
+  $('#captionBox').classList.toggle('hidden-text', state.hideCaption);
+  $('#btnToggleCaption').setAttribute('aria-pressed', String(state.hideCaption));
+  $('#btnToggleCaption').textContent = state.hideCaption ? '👀 Hiện lại chữ' : '🙈 Ẩn chữ để bé tự kể';
+
+  $('#vocabRow').innerHTML = frame.vocab.map((w) => `<span class="vocab-tag"># ${w}</span>`).join('');
+  $('#readPrompt').textContent = frame.prompt;
+
+  $('#btnPrevFrame').disabled = idx === 0;
+  $('#btnNextFrame').textContent = idx === total - 1 ? '🏆 Hoàn thành bộ tranh' : 'Tranh sau →';
+
+  $('#thumbStrip').innerHTML = story.frames
+    .map((_, i) => `<button class="thumb-dot ${i === idx ? 'active' : ''}" data-i="${i}" type="button">${i + 1}</button>`)
+    .join('');
+
+  $$('.thumb-dot', $('#thumbStrip')).forEach((btn) => {
+    btn.addEventListener('click', () => {
+      pictureAudio.stopSpeak();
+      state.frameIdx = Number(btn.dataset.i);
+      renderReadMode();
+    });
+  });
+
+  if (idx === total - 1 && !state.progress.completedStoryIds.includes(story.id)) {
+    state.progress.completedStoryIds.push(story.id);
+    state.progress.stars += 2;
+    saveProgress();
+    updateStatsUI();
+    pictureAudio.sfxSuccess();
+    showToast('🌟 Tuyệt vời! Bé hoàn thành bộ tranh và nhận +2 sao!');
+  }
+}
+
+/* ============ CHẾ ĐỘ 2: XẾP TRANH ĐÚNG THỨ TỰ ============ */
+function initOrderPuzzle() {
+  const story = state.currentStory;
+  if (!story) return;
+
+  const indices = [0, 1, 2, 3];
+  // Xáo trộn sao cho không trùng nguyên thứ tự 0,1,2,3
+  do {
+    for (let i = indices.length - 1; i > 0; i -= 1) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [indices[i], indices[j]] = [indices[j], indices[i]];
+    }
+  } while (indices.every((v, i) => v === i));
+
+  state.orderPool = indices;
+  state.orderPicked = [];
+  $('#orderFeedback').textContent = '';
+  $('#orderFeedback').classList.remove('wrong');
+  renderOrderPuzzle();
+}
+
+function renderOrderPuzzle() {
+  const story = state.currentStory;
+  const slotsEl = $('#orderSlots');
+  const poolEl = $('#orderPool');
+
+  slotsEl.innerHTML = [0, 1, 2, 3]
+    .map((pos) => {
+      const pickedFrameIdx = state.orderPicked[pos];
+      if (pickedFrameIdx === undefined) {
+        return `<div class="order-slot"><span class="slot-num">${pos + 1}</span><span>Tranh số ${pos + 1}</span></div>`;
+      }
+      return `
+        <div class="order-slot filled" data-pos="${pos}" title="Bấm để bỏ tranh này ra">
+          <span class="slot-num">${pos + 1}</span>
+          ${renderPictureFrame(story.id, pickedFrameIdx)}
+        </div>
+      `;
+    })
+    .join('');
+
+  $$('.order-slot.filled', slotsEl).forEach((slot) => {
+    slot.addEventListener('click', () => {
+      const pos = Number(slot.dataset.pos);
+      state.orderPicked.splice(pos, 1);
+      pictureAudio.sfxPop();
+      $('#orderFeedback').textContent = '';
+      renderOrderPuzzle();
+    });
+  });
+
+  const usedSet = new Set(state.orderPicked);
+  poolEl.innerHTML = state.orderPool
+    .map((frameIdx) => `
+      <div class="pool-card ${usedSet.has(frameIdx) ? 'used' : ''}" data-frame="${frameIdx}">
+        ${renderPictureFrame(story.id, frameIdx)}
+      </div>
+    `)
+    .join('');
+
+  $$('.pool-card:not(.used)', poolEl).forEach((card) => {
+    card.addEventListener('click', () => {
+      if (state.orderPicked.length >= 4) return;
+      state.orderPicked.push(Number(card.dataset.frame));
+      pictureAudio.sfxPop();
+      renderOrderPuzzle();
+      if (state.orderPicked.length === 4) {
+        checkOrderAnswer();
+      }
+    });
+  });
+}
+
+function checkOrderAnswer() {
+  const story = state.currentStory;
+  const ok = state.orderPicked.every((val, i) => val === i);
+  const fb = $('#orderFeedback');
+
+  if (ok) {
+    fb.classList.remove('wrong');
+    fb.textContent = '🎉 Chính xác 100%! Bé xếp cốt truyện siêu giỏi luôn!';
+    pictureAudio.sfxSuccess();
+    pictureAudio.speak('Hoan hô! Bé đã xếp đúng thứ tự cả bốn bức tranh rồi!', null, 'order-win');
+    if (!state.progress.puzzleSolvedIds.includes(story.id)) {
+      state.progress.puzzleSolvedIds.push(story.id);
+      state.progress.stars += 3;
+      saveProgress();
+      updateStatsUI();
+      showToast('🧩 Bé nhận được +3 sao xếp tranh!');
+    }
+  } else {
+    fb.classList.add('wrong');
+    fb.textContent = '🤔 Gần đúng rồi! Bé bấm vào ô tranh phía trên để đổi lại thứ tự nhé.';
+    pictureAudio.sfxOops();
+  }
+}
+
+/* ============ CHẾ ĐỘ 3: BÉ TỰ KỂ & SÁNG TẠO ============ */
+function renderCreateMode() {
+  const story = state.currentStory;
+  if (!story) return;
+
+  const container = $('#createFrames');
+  const saved = state.progress.customCaptions[story.id] || ['', '', '', ''];
+
+  container.innerHTML = story.frames
+    .map((frame, i) => {
+      const recKey = `${story.id}-${i}`;
+      const isRec = state.recordingKey === recKey;
+      const hasRec = pictureAudio.hasRecording(recKey);
+      return `
+        <div class="create-item">
+          <div class="create-item-svg">${renderPictureFrame(story.id, i)}</div>
+          <div class="create-item-body">
+            <label class="create-label" for="cap-${i}">Tranh ${i + 1} — Lời kể của bé:</label>
+            <textarea class="create-textarea" id="cap-${i}" data-idx="${i}" placeholder="Gợi ý: ${frame.prompt}">${saved[i] || ''}</textarea>
+            <div class="create-actions">
+              <button class="rec-btn ${isRec ? 'recording' : ''}" data-rec="${i}" type="button">
+                ${isRec ? '⏹️ Dừng thu âm' : '🎙️ Thu âm giọng bé'}
+              </button>
+              ${hasRec ? `<button class="play-rec-btn" data-play="${i}" type="button">▶️ Nghe giọng bé</button>` : ''}
+            </div>
+          </div>
+        </div>
+      `;
+    })
+    .join('');
+
+  $$('.create-textarea', container).forEach((ta) => {
+    ta.addEventListener('input', () => {
+      const idx = Number(ta.dataset.idx);
+      if (!state.progress.customCaptions[story.id]) {
+        state.progress.customCaptions[story.id] = ['', '', '', ''];
+      }
+      state.progress.customCaptions[story.id][idx] = ta.value;
+      saveProgress();
+    });
+  });
+
+  $$('.rec-btn', container).forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const idx = Number(btn.dataset.rec);
+      const key = `${story.id}-${idx}`;
+      await pictureAudio.toggleRecord(key, (status) => {
+        if (status === 'recording') {
+          state.recordingKey = key;
+          showToast('🎙️ Đang thu âm giọng kể của bé...');
+        } else if (status === 'saved') {
+          state.recordingKey = null;
+          pictureAudio.sfxSuccess();
+          showToast('✅ Đã lưu đoạn thu âm giọng bé!');
+        } else {
+          state.recordingKey = null;
+          showToast(status);
+        }
+        renderCreateMode();
+      });
+    });
+  });
+
+  $$('.play-rec-btn', container).forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const key = `${story.id}-${btn.dataset.play}`;
+      pictureAudio.playRecording(key);
+    });
+  });
+}
+
+function bindEvents() {
+  $('#brandHome').addEventListener('click', closeStory);
+  $('#btnBackHome').addEventListener('click', closeStory);
+
+  $$('#themeFilters .filter-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.theme = btn.dataset.theme;
+      $$('#themeFilters .filter-btn').forEach((b) => b.classList.toggle('active', b === btn));
+      renderBookGrid();
+    });
+  });
+
+  $$('.mode-tab').forEach((tab) => {
+    tab.addEventListener('click', () => switchMode(tab.dataset.mode));
+  });
+
+  $('#btnPrevFrame').addEventListener('click', () => {
+    if (!state.currentStory || state.frameIdx === 0) return;
+    pictureAudio.stopSpeak();
+    state.frameIdx -= 1;
+    renderReadMode();
+  });
+
+  $('#btnNextFrame').addEventListener('click', () => {
+    if (!state.currentStory) return;
+    pictureAudio.stopSpeak();
+    if (state.frameIdx < state.currentStory.frames.length - 1) {
+      state.frameIdx += 1;
+      renderReadMode();
+    } else {
+      switchMode('order');
+    }
+  });
+
+  $('#btnToggleCaption').addEventListener('click', () => {
+    state.hideCaption = !state.hideCaption;
+    renderReadMode();
+  });
+
+  $('#btnSpeakFrame').addEventListener('click', () => {
+    if (!state.currentStory) return;
+    const text = state.currentStory.frames[state.frameIdx].caption;
+    pictureAudio.speak(text, null, `${state.currentStory.id}-f${state.frameIdx}`);
+  });
+
+  $('#btnResetOrder').addEventListener('click', initOrderPuzzle);
+
+  $('#btnPlayMyStory').addEventListener('click', () => {
+    if (!state.currentStory) return;
+    const saved = state.progress.customCaptions[state.currentStory.id] || [];
+    const combined = saved.map((s) => s.trim()).filter(Boolean).join('. ');
+    if (!combined) {
+      showToast('Bé hãy viết vài dòng lời kể vào các ô tranh trước nhé!');
+      return;
+    }
+    pictureAudio.speak(combined);
+    showToast('🔊 Đang đọc lại câu chuyện do bé sáng tạo!');
+  });
+}
+
+// Khởi động
+updateStatsUI();
+renderBookGrid();
+bindEvents();
