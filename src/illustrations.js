@@ -1,4 +1,4 @@
-// Trình vẽ minh họa SVG sách tranh tương tác cho 8 bộ tranh × 4 khung hình (32 cảnh riêng biệt)
+// Trình vẽ minh họa SVG sách tranh tương tác cho 16 bộ tranh × 4 khung hình (64 cảnh riêng biệt)
 // Mỗi nhân vật / đồ vật chính có class="hotspot" và data-hint="..." để bé chạm vào nghe gợi ý.
 
 function skyBg(id, top, bottom) {
@@ -287,8 +287,7 @@ export function renderPictureFrame(storyId, frameIdx) {
         '<polygon points="98,168 165,118 232,168" fill="#dc2626"/>' +
         squirrel(320, 222, 1.1, 'Sóc Nâu đã đến nhà bà ngoại an toàn và vui vẻ!');
     }
-  } else {
-    // bua-tiec-sinh-nhat-trong-rung
+  } else if (storyId === 'bua-tiec-sinh-nhat-trong-rung') {
     inner = skyBg(uid, '#bae6fd', '#fef3c7') + sun(80, 56) +
       '<path d="M0 235 Q280 215 560 235 L560 320 L0 320 Z" fill="#4ade80"/>';
     if (frameIdx === 0) {
@@ -306,6 +305,126 @@ export function renderPictureFrame(storyId, frameIdx) {
     } else {
       inner += bear(185, 220, 0.95) + rabbit(285, 220, 0.95, true) + squirrel(380, 220, 0.95) +
         '<text x="285" y="120" font-size="32" text-anchor="middle">🎂🎉💛</text>';
+    }
+  } else if (storyId === 'vit-con-giup-ga-con-qua-suoi') {
+    inner = skyBg(uid, '#bae6fd', '#fef9c3') + sun(475, 56) +
+      '<rect x="0" y="210" width="185" height="110" fill="#4ade80"/>' +
+      '<rect x="375" y="210" width="185" height="110" fill="#4ade80"/>' +
+      '<rect x="185" y="215" width="190" height="105" fill="#38bdf8" class="hotspot" data-hint="Dòng suối xanh mát trong veo!"/>';
+    const duck = (x, y) => `<g class="hotspot" data-hint="Bạn Vịt Con biết bơi rất giỏi và tốt bụng!" transform="translate(${x},${y})"><ellipse cx="0" cy="14" rx="22" ry="15" fill="#fde047"/><circle cx="14" cy="-6" r="13" fill="#fde047"/><polygon points="25,-7 35,-4 25,-1" fill="#f97316"/><circle cx="18" cy="-9" r="2.2" fill="#1e293b"/></g>`;
+    const chick = (x, y) => `<g class="hotspot" data-hint="Bạn Gà Con lông vàng nhỏ nhắn!" transform="translate(${x},${y})"><circle cx="0" cy="10" r="16" fill="#facc15"/><circle cx="0" cy="-10" r="12" fill="#facc15"/><polygon points="10,-11 18,-8 10,-5" fill="#ea580c"/><circle cx="4" cy="-13" r="2" fill="#1e293b"/></g>`;
+    if (frameIdx === 0) {
+      inner += chick(115, 210) + duck(165, 212);
+    } else if (frameIdx === 1) {
+      inner += chick(120, 210) + duck(285, 240);
+    } else if (frameIdx === 2) {
+      inner += '<rect x="170" y="214" width="220" height="18" rx="6" fill="#b45309" class="hotspot" data-hint="Tấm ván gỗ chắc chắn làm thành chiếc cầu xinh!"/>' +
+        chick(135, 206) + duck(420, 210);
+    } else {
+      inner += '<rect x="170" y="214" width="220" height="18" rx="6" fill="#b45309"/>' +
+        chick(415, 208) + duck(475, 210) + '<text x="445" y="155" font-size="28" text-anchor="middle">💛</text>';
+    }
+  } else if (storyId === 'cun-bong-chia-bong-cho-meo-con') {
+    inner = skyBg(uid, '#bae6fd', '#fef9c3') + sun(82, 56) +
+      '<path d="M0 225 Q280 205 560 225 L560 320 L0 320 Z" fill="#4ade80"/>';
+    const dog = (x, y) => `<g class="hotspot" data-hint="Cún Bông vui vẻ và rất thích chơi cùng bạn!" transform="translate(${x},${y})"><ellipse cx="0" cy="20" rx="24" ry="22" fill="#d97706"/><circle cx="0" cy="-8" r="18" fill="#d97706"/><ellipse cx="-16" cy="-4" rx="7" ry="14" fill="#92400e"/><ellipse cx="16" cy="-4" rx="7" ry="14" fill="#92400e"/><circle cx="-6" cy="-10" r="2.4" fill="#1e293b"/><circle cx="6" cy="-10" r="2.4" fill="#1e293b"/><circle cx="0" cy="-4" r="3" fill="#451a03"/></g>`;
+    const ball = (x, y) => `<g class="hotspot" data-hint="Quả bóng đỏ tròn xoe nảy thật vui!" transform="translate(${x},${y})"><circle cx="0" cy="0" r="18" fill="#ef4444"/><path d="M-12 -12 Q0 0 -12 12 M12 -12 Q0 0 12 12" stroke="#fef08a" stroke-width="2.5" fill="none"/></g>`;
+    if (frameIdx === 0) {
+      inner += dog(235, 225) + ball(305, 240);
+    } else if (frameIdx === 1) {
+      inner += dog(185, 225) + ball(255, 210) + cat(415, 225, 0.95, false, 'Mèo Con nhìn theo quả bóng rất muốn chơi cùng!');
+    } else if (frameIdx === 2) {
+      inner += dog(235, 225) + cat(360, 225, 0.95, false, 'Cún Bông rủ Mèo Con cùng đá bóng!') + ball(298, 245);
+    } else {
+      inner += dog(195, 225) + cat(375, 225, 0.95, false) + ball(285, 165) + '<text x="285" y="120" font-size="28" text-anchor="middle">⚽✨</text>';
+    }
+  } else if (storyId === 'chu-sau-nho-hoa-buom-xinh') {
+    inner = skyBg(uid, '#bae6fd', '#dcfce7') + sun(470, 56) +
+      '<path d="M60 190 Q280 155 500 185" stroke="#78350f" stroke-width="14" fill="none" stroke-linecap="round"/>';
+    if (frameIdx === 0) {
+      inner += '<ellipse cx="345" cy="158" rx="45" ry="22" fill="#22c55e" class="hotspot" data-hint="Chiếc lá xanh non mềm cho Sâu ăn!"/>' +
+        '<g class="hotspot" data-hint="Chú Sâu Xanh chăm chỉ gặm lá non!"><circle cx="215" cy="166" r="14" fill="#4ade80"/><circle cx="238" cy="164" r="14" fill="#22c55e"/><circle cx="262" cy="162" r="15" fill="#4ade80"/><circle cx="268" cy="158" r="2.2" fill="#14532d"/></g>';
+    } else if (frameIdx === 1) {
+      inner += '<ellipse cx="280" cy="212" rx="22" ry="34" fill="#fef3c7" stroke="#d97706" stroke-width="3" class="hotspot" data-hint="Chiếc kén trắng ấm áp treo dưới cành cây!"/>';
+    } else if (frameIdx === 2) {
+      inner += '<ellipse cx="280" cy="212" rx="24" ry="34" fill="#fef3c7" stroke="#d97706" stroke-width="3" class="hotspot" data-hint="Chiếc kén đang khẽ hé mở rồi!"/>' +
+        '<path d="M272 184 L288 210 L274 236" stroke="#b45309" stroke-width="3" fill="none"/>' +
+        '<text x="280" y="135" font-size="26" text-anchor="middle">✨</text>';
+    } else {
+      inner += '<g class="hotspot" data-hint="Hoan hô! Bạn Bướm Xinh đã nở và bay lên bầu trời!" transform="translate(280,145)">' +
+        '<ellipse cx="-32" cy="-12" rx="34" ry="22" transform="rotate(-22 -32 -12)" fill="#fb923c"/>' +
+        '<ellipse cx="32" cy="-12" rx="34" ry="22" transform="rotate(22 32 -12)" fill="#fb923c"/>' +
+        '<ellipse cx="-24" cy="18" rx="22" ry="15" fill="#a855f7"/><ellipse cx="24" cy="18" rx="22" ry="15" fill="#a855f7"/>' +
+        '<rect x="-5" y="-22" width="10" height="50" rx="5" fill="#451a03"/></g>';
+    }
+  } else if (storyId === 'ong-vang-di-tim-mat-hoa') {
+    inner = skyBg(uid, '#bae6fd', '#fef9c3') + sun(82, 56) +
+      '<path d="M0 240 Q280 220 560 240 L560 320 L0 320 Z" fill="#4ade80"/>';
+    const bee = (x, y) => `<g class="hotspot" data-hint="Chú Ong Vàng áo sọc đen vàng thật chăm chỉ!" transform="translate(${x},${y})"><ellipse cx="-8" cy="-16" rx="14" ry="8" fill="#e0f2fe" opacity="0.85"/><ellipse cx="8" cy="-16" rx="14" ry="8" fill="#e0f2fe" opacity="0.85"/><ellipse cx="0" cy="0" rx="22" ry="15" fill="#facc15"/><line x1="-6" y1="-14" x2="-6" y2="14" stroke="#1e293b" stroke-width="5"/><line x1="6" y1="-14" x2="6" y2="14" stroke="#1e293b" stroke-width="5"/></g>`;
+    if (frameIdx === 0) {
+      inner += '<ellipse cx="145" cy="145" rx="36" ry="44" fill="#f59e0b" class="hotspot" data-hint="Tổ ong ấm áp treo trên cành cây!"/>' + bee(280, 145);
+    } else if (frameIdx === 1) {
+      inner += '<g class="hotspot" data-hint="Bông hoa hướng dương vàng rực có nhiều mật thơm!"><rect x="335" y="180" width="10" height="75" fill="#15803d"/><circle cx="340" cy="168" r="34" fill="#facc15"/><circle cx="340" cy="168" r="16" fill="#78350f"/></g>' + bee(265, 140);
+    } else if (frameIdx === 2) {
+      inner += '<circle cx="170" cy="215" r="24" fill="#a855f7" class="hotspot" data-hint="Khóm hoa tím thơm ngát!"/>' +
+        '<circle cx="370" cy="215" r="24" fill="#ec4899" class="hotspot" data-hint="Khóm hoa hồng rực rỡ!"/>' + bee(275, 150);
+    } else {
+      inner += '<polygon points="280,95 335,128 335,192 280,225 225,192 225,128" fill="#f59e0b" stroke="#b45309" stroke-width="5" class="hotspot" data-hint="Ô tổ ong lục giác đầy ắp mật ngọt vàng óng!"/>' + bee(280, 160);
+    }
+  } else if (storyId === 'voi-con-tu-danh-rang-sang-ngoi') {
+    inner = skyBg(uid, '#e0f2fe', '#f0f9ff') +
+      '<rect x="0" y="235" width="560" height="85" fill="#bae6fd"/>';
+    const elephant = (x, y, smile = true) => `<g class="hotspot" data-hint="Bạn Voi Con ngoan ngoãn tự đánh răng mỗi sáng!" transform="translate(${x},${y})"><circle cx="0" cy="0" r="36" fill="#94a3b8"/><ellipse cx="-38" cy="4" rx="20" ry="28" fill="#cbd5e1"/><ellipse cx="38" cy="4" rx="20" ry="28" fill="#cbd5e1"/><path d="M0 10 Q18 28 12 46" stroke="#94a3b8" stroke-width="14" fill="none" stroke-linecap="round"/><circle cx="-12" cy="-8" r="3.2" fill="#1e293b"/><circle cx="12" cy="-8" r="3.2" fill="#1e293b"/>${smile ? '<path d="M-12 10 Q0 20 12 10" stroke="#ffffff" stroke-width="5" fill="none" stroke-linecap="round"/>' : ''}</g>`;
+    if (frameIdx === 0) {
+      inner += elephant(280, 175, false) + '<text x="415" y="110" font-size="34">⏰</text>';
+    } else if (frameIdx === 1) {
+      inner += elephant(245, 175, false) + '<rect x="330" y="185" width="90" height="12" rx="6" fill="#0ea5e9" class="hotspot" data-hint="Chiếc bàn chải màu xanh của Voi Con!"/>' + '<circle cx="342" cy="180" r="9" fill="#f472b6" class="hotspot" data-hint="Kem đánh răng thơm mùi dâu tây!"/>';
+    } else if (frameIdx === 2) {
+      inner += elephant(280, 175, true) + '<circle cx="255" cy="195" r="14" fill="#ffffff" opacity="0.9"/><circle cx="295" cy="198" r="16" fill="#ffffff" opacity="0.9"/><circle cx="275" cy="206" r="12" fill="#ffffff" opacity="0.9"/>';
+    } else {
+      inner += elephant(280, 175, true) + '<text x="280" y="96" font-size="32" text-anchor="middle">✨😁✨</text>';
+    }
+  } else if (storyId === 'be-bo-rua-tay-truoc-khi-an') {
+    inner = skyBg(uid, '#fef3c7', '#e0f2fe') + '<rect x="0" y="235" width="560" height="85" fill="#fde68a"/>';
+    if (frameIdx === 0) {
+      inner += '<polygon points="210,240 280,155 350,240" fill="#d97706" class="hotspot" data-hint="Lâu đài cát ngoài sân thật to!"/>' +
+        '<circle cx="155" cy="205" r="24" fill="#fed7aa" class="hotspot" data-hint="Đôi tay bé Bo bị dính bụi cát sau khi chơi!"/>';
+    } else if (frameIdx === 1) {
+      inner += '<rect x="195" y="175" width="170" height="65" rx="14" fill="#ffffff" stroke="#94a3b8" stroke-width="4" class="hotspot" data-hint="Bồn rửa tay có xà phòng thơm tạo nhiều bong bóng!"/>' +
+        '<circle cx="260" cy="155" r="14" fill="#bae6fd"/><circle cx="295" cy="145" r="18" fill="#e0f2fe"/><circle cx="322" cy="160" r="12" fill="#fbcfe8"/>';
+    } else if (frameIdx === 2) {
+      inner += '<rect x="215" y="125" width="130" height="105" rx="14" fill="#fde047" stroke="#eab308" stroke-width="4" class="hotspot" data-hint="Chiếc khăn bông màu vàng mềm mại lau khô tay!"/>' +
+        '<text x="280" y="188" font-size="36" text-anchor="middle">🙌✨</text>';
+    } else {
+      inner += '<rect x="150" y="195" width="260" height="55" rx="12" fill="#b45309"/>' +
+        '<ellipse cx="280" cy="192" rx="44" ry="18" fill="#ffffff" class="hotspot" data-hint="Bát cơm nóng hổi thơm ngon!"/>' +
+        '<text x="280" y="135" font-size="34" text-anchor="middle">🍚🥢😋</text>';
+    }
+  } else if (storyId === 'chuyen-thuyen-giay-tren-dong-suoi') {
+    inner = skyBg(uid, '#bae6fd', '#e0f2fe') + sun(470, 56) +
+      '<path d="M0 215 Q140 195 280 215 T560 215 L560 320 L0 320 Z" fill="#38bdf8"/>';
+    const boat = (x, y) => `<g class="hotspot" data-hint="Chiếc thuyền giấy trắng có lá cờ đỏ thật xinh!" transform="translate(${x},${y})"><polygon points="-48,0 48,0 32,24 -32,24" fill="#ffffff" stroke="#94a3b8" stroke-width="2"/><polygon points="0,-42 -28,0 28,0" fill="#f8fafc" stroke="#94a3b8" stroke-width="2"/><polygon points="0,-42 18,-34 0,-26" fill="#ef4444"/></g>`;
+    if (frameIdx === 0) {
+      inner += '<rect x="0" y="210" width="560" height="110" fill="#86efac"/>' + boat(280, 200);
+    } else if (frameIdx === 1) {
+      inner += boat(245, 222);
+    } else if (frameIdx === 2) {
+      inner += boat(215, 220) + '<g class="hotspot" data-hint="Chú Cá Vàng ngoi lên vẫy đuôi chào thuyền giấy!" transform="translate(365,245)"><ellipse cx="0" cy="0" rx="24" ry="14" fill="#f97316"/><polygon points="20,0 36,-12 36,12" fill="#fb923c"/><circle cx="-10" cy="-3" r="2.5" fill="#1e293b"/></g>';
+    } else {
+      inner += '<ellipse cx="375" cy="248" rx="46" ry="14" fill="#16a34a"/><circle cx="375" cy="232" r="22" fill="#f472b6" class="hotspot" data-hint="Đầm sen hồng nở rộ đón chiếc thuyền giấy cập bến!"/>' + boat(225, 224);
+    }
+  } else {
+    // khinh-khi-cau-cua-cao-nho
+    inner = skyBg(uid, '#7dd3fc', '#fef9c3') + cloud(70, 56) + cloud(390, 48);
+    const balloon = (x, y) => `<g class="hotspot" data-hint="Khinh khí cầu sọc cầu vồng của bạn Cáo Nhỏ!" transform="translate(${x},${y})"><ellipse cx="0" cy="-42" rx="46" ry="52" fill="#f97316"/><path d="M0 -94 Q-26 -42 0 10 Q26 -42 0 -94 Z" fill="#facc15"/><line x1="-16" y1="8" x2="-12" y2="30" stroke="#78350f" stroke-width="2.5"/><line x1="16" y1="8" x2="12" y2="30" stroke="#78350f" stroke-width="2.5"/><rect x="-18" y="30" width="36" height="24" rx="5" fill="#92400e"/></g>`;
+    if (frameIdx === 0) {
+      inner += '<path d="M0 245 Q280 225 560 245 L560 320 L0 320 Z" fill="#4ade80"/>' + balloon(280, 210);
+    } else if (frameIdx === 1) {
+      inner += '<path d="M0 265 Q280 245 560 265 L560 320 L0 320 Z" fill="#facc15" class="hotspot" data-hint="Cánh đồng hoa vàng nhìn từ trên cao như tấm thảm đẹp!"/>' + balloon(280, 148);
+    } else if (frameIdx === 2) {
+      inner += balloon(235, 145) + '<text x="385" y="135" font-size="30" class="hotspot" data-hint="Đàn chim én bay lượn chào Cáo Nhỏ!">🐦🐦</text>';
+    } else {
+      inner += '<path d="M0 235 Q280 210 560 235 L560 320 L0 320 Z" fill="#22c55e"/>' + balloon(280, 205) + '<text x="280" y="95" font-size="28" text-anchor="middle">🎉🦊✨</text>';
     }
   }
 

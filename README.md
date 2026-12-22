@@ -4,7 +4,7 @@
 
 ## Tính năng nổi bật
 
-- **8 bộ tranh truyện (32 khung tranh minh họa SVG riêng biệt)** chia theo 4 chủ đề: *Tình bạn & Chia sẻ*, *Thiên nhiên kỳ diệu*, *Nề nếp & Kiên trì*, *Phiêu lưu vui nhộn*.
+- **16 bộ tranh truyện (64 khung tranh minh họa SVG riêng biệt)** chia đều 4 chủ đề: *Tình bạn & Chia sẻ*, *Thiên nhiên kỳ diệu*, *Nề nếp & Kiên trì*, *Phiêu lưu vui nhộn* kèm giọng đọc tiếng Việt **VieNeu-TTS offline**.
 - **3 chế độ học & chơi:**
   1. **Xem tranh & Nghe kể:** chạm vào nhân vật/đồ vật trong tranh để nghe gợi ý vui, bật/tắt chữ (*Ẩn chữ để bé tự kể*), từ vựng nổi bật và câu hỏi gợi mở.
   2. **Xếp tranh đúng thứ tự:** xáo trộn 4 khung tranh để bé sắp xếp lại đúng trình tự `1 → 4` và nhận sao thưởng.

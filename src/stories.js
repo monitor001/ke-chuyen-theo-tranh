@@ -1,4 +1,4 @@
-// 8 bộ tranh truyện tương tác (mỗi bộ 4 khung tranh rõ ràng theo trình tự Mở đầu -> Diễn biến -> Cao trào -> Kết thúc)
+// 16 bộ tranh truyện tương tác (mỗi bộ 4 khung tranh rõ ràng theo trình tự Mở đầu -> Diễn biến -> Cao trào -> Kết thúc)
 
 export const PICTURE_STORIES = [
   {
@@ -246,6 +246,254 @@ export const PICTURE_STORIES = [
         caption: 'Cả nhóm bạn cùng hát vang, chia bánh ngọt và cảm ơn nhau vì đã tạo nên một ngày thật đáng nhớ!',
         prompt: 'Con muốn gửi lời chúc gì đến bạn Gấu Con nhân ngày sinh nhật?',
         vocab: ['biết ơn', 'đoàn kết', 'kỷ niệm'],
+      },
+    ],
+  },
+  {
+    id: 'vit-con-giup-ga-con-qua-suoi',
+    title: 'Vịt Con Giúp Gà Con Qua Suối',
+    theme: 'friendship',
+    themeLabel: 'Tình bạn & Chia sẻ',
+    age: '3–6 tuổi',
+    emoji: '🐥',
+    description: 'Gà Con không biết bơi nên loay hoay bên bờ suối, Vịt Con tốt bụng tìm cây cầu gỗ đưa bạn qua bên kia an toàn.',
+    frames: [
+      {
+        caption: 'Vịt Con và Gà Con rủ nhau đi hái dâu rừng. Đi tới một con suối nhỏ trong veo, Gà Con dừng lại vì không biết bơi.',
+        prompt: 'Vì sao bạn Gà Con phải dừng lại bên bờ suối thế con?',
+        vocab: ['con suối', 'không biết bơi', 'bờ cỏ'],
+      },
+      {
+        caption: 'Vịt Con bơi sang bên kia rất dễ dàng, rồi quay lại mỉm cười bảo: "Đừng lo Gà Con ơi, để mình giúp bạn nhé!"',
+        prompt: 'Bạn Vịt Con có bỏ mặc bạn Gà Con không nào?',
+        vocab: ['giúp đỡ', 'quan tâm', 'an ủi'],
+      },
+      {
+        caption: 'Vịt Con tìm thấy một tấm ván gỗ chắc chắn bắc ngang qua dòng suối nhỏ làm thành chiếc cầu xinh xắn.',
+        prompt: 'Vịt Con đã nghĩ ra cách gì thông minh để giúp Gà Con qua suối?',
+        vocab: ['cầu gỗ', 'thông minh', 'bắc cầu'],
+      },
+      {
+        caption: 'Gà Con bước qua cầu thật an toàn, vui vẻ cảm ơn Vịt Con. Hai bạn nắm tay nhau tiếp tục hành trình thật vui!',
+        prompt: 'Khi được bạn giúp đỡ, mình nên nói lời gì với bạn nhỉ?',
+        vocab: ['cảm ơn', 'an toàn', 'tình bạn'],
+      },
+    ],
+  },
+  {
+    id: 'cun-bong-chia-bong-cho-meo-con',
+    title: 'Cún Bông Chia Bóng Cho Mèo Con',
+    theme: 'friendship',
+    themeLabel: 'Tình bạn & Chia sẻ',
+    age: '3–6 tuổi',
+    emoji: '🐶',
+    description: 'Cún Bông có quả bóng đỏ mới tinh và rủ Mèo Con cùng chuyền bóng qua lại ngoài sân cỏ thật vui.',
+    frames: [
+      {
+        caption: 'Sáng Chủ nhật, Cún Bông ôm quả bóng đỏ mới tinh ra sân cỏ chơi đùa thật thích thú.',
+        prompt: 'Quả bóng của bạn Cún Bông có màu gì thế con?',
+        vocab: ['quả bóng', 'sân cỏ', 'thích thú'],
+      },
+      {
+        caption: 'Gần đó, Mèo Con đứng nhìn theo quả bóng nảy lên xuống với ánh mắt rất muốn được chơi cùng.',
+        prompt: 'Con đoán xem bạn Mèo Con đang muốn làm gì nào?',
+        vocab: ['muốn chơi', 'nhìn theo', 'bạn mới'],
+      },
+      {
+        caption: 'Cún Bông vẫy đuôi chạy lại gọi: "Mèo Con ơi, lại đây đá bóng chung với mình cho vui nhé!"',
+        prompt: 'Cún Bông đã rủ Mèo Con chơi cùng bằng lời nói thật dễ thương đúng không?',
+        vocab: ['rủ bạn', 'chơi chung', 'thân thiện'],
+      },
+      {
+        caption: 'Hai bạn chuyền quả bóng đỏ qua lại không biết chán. Chơi cùng nhau lúc nào cũng vui hơn chơi một mình!',
+        prompt: 'Ở lớp con thích chơi trò gì cùng các bạn nhất?',
+        vocab: ['chuyền bóng', 'vui vẻ', 'hòa đồng'],
+      },
+    ],
+  },
+  {
+    id: 'chu-sau-nho-hoa-buom-xinh',
+    title: 'Chú Sâu Nhỏ Hóa Bướm Xinh',
+    theme: 'nature',
+    themeLabel: 'Thiên nhiên kỳ diệu',
+    age: '3–7 tuổi',
+    emoji: '🦋',
+    description: 'Hành trình kỳ diệu của chú Sâu Xanh: ăn lá non, dệt chiếc kén ấm, ngủ một giấc rồi hóa thành bạn Bướm rực rỡ.',
+    frames: [
+      {
+        caption: 'Trên cành cây xanh mướt có một chú Sâu Nhỏ màu xanh lá rất chăm chỉ gặm từng chiếc lá non mềm.',
+        prompt: 'Bạn Sâu Nhỏ đang ăn gì trên cành cây thế con?',
+        vocab: ['sâu xanh', 'lá non', 'chăm chỉ'],
+      },
+      {
+        caption: 'Khi đã lớn tròn trịa, Sâu Nhỏ khéo léo dệt một chiếc kén nhỏ màu trắng treo êm ái dưới tán lá xanh.',
+        prompt: 'Chiếc kén giống như ngôi nhà nhỏ để bạn Sâu làm gì nhỉ?',
+        vocab: ['chiếc kén', 'treo lơ lửng', 'nghỉ ngơi'],
+      },
+      {
+        caption: 'Sau những ngày ngủ yên trong chiếc kén ấm, một buổi sáng nắng lên, chiếc kén khẽ hé mở thật nhẹ nhàng.',
+        prompt: 'Con đoán xem điều kỳ diệu gì sắp bước ra từ chiếc kén?',
+        vocab: ['hé mở', 'kỳ diệu', 'sáng sớm'],
+      },
+      {
+        caption: 'Ồ! Một bạn Bướm Xinh có đôi cánh màu cam và tím bay vút lên bầu trời, vẫy chào cả khu vườn đầy hoa!',
+        prompt: 'Đôi cánh của bạn Bướm Xinh có những màu nào con kể thử xem?',
+        vocab: ['bướm xinh', 'đôi cánh', 'bay cao'],
+      },
+    ],
+  },
+  {
+    id: 'ong-vang-di-tim-mat-hoa',
+    title: 'Ong Vàng Đi Tìm Mật Hoa',
+    theme: 'nature',
+    themeLabel: 'Thiên nhiên kỳ diệu',
+    age: '3–7 tuổi',
+    emoji: '🐝',
+    description: 'Chú Ong Vàng chăm chỉ bay qua vườn hoa hướng dương hút mật ngọt mang về tổ cùng đàn ong làm mật.',
+    frames: [
+      {
+        caption: 'Ông Mặt Trời vừa thức dậy, chú Ong Vàng đeo chiếc giỏ nhỏ bay ra khỏi tổ để đi tìm mật hoa ngọt.',
+        prompt: 'Bạn Ong Vàng có bộ áo sọc màu gì thế con?',
+        vocab: ['ong vàng', 'chăm chỉ', 'buổi sáng'],
+      },
+      {
+        caption: 'Ong Vàng đậu nhẹ lên bông hoa hướng dương vàng rực, khẽ hỏi xin một chút mật thơm lừng.',
+        prompt: 'Bông hoa hướng dương có màu gì và giống hình gì nhỉ?',
+        vocab: ['hướng dương', 'mật hoa', 'lịch sự'],
+      },
+      {
+        caption: 'Chú bay tiếp sang khóm hoa tím bên bờ rào cho đến khi chiếc giỏ nhỏ đầy ắp những giọt mật lấp lánh.',
+        prompt: 'Ong Vàng đã ghé thăm mấy khóm hoa rồi con đếm xem?',
+        vocab: ['đầy ắp', 'lấp lánh', 'kiên nhẫn'],
+      },
+      {
+        caption: 'Ong Vàng bay về tổ, cùng các anh chị ong cất từng giọt mật ngọt vàng óng vào những ô tổ hình lục giác thật đẹp!',
+        prompt: 'Mật ong có vị gì và Ong Vàng dạy chúng ta đức tính tốt nào?',
+        vocab: ['mật ngọt', 'tổ ong', 'siêng năng'],
+      },
+    ],
+  },
+  {
+    id: 'voi-con-tu-danh-rang-sang-ngoi',
+    title: 'Voi Con Tự Đánh Răng Sáng Ngời',
+    theme: 'habit',
+    themeLabel: 'Nề nếp & Kiên trì',
+    age: '2–6 tuổi',
+    emoji: '🐘',
+    description: 'Buổi sáng thức dậy, Voi Con tự lấy bàn chải đánh răng sạch bong bọt trắng để có nụ cười thơm tho.',
+    frames: [
+      {
+        caption: 'Chuông báo thức reo leng keng, Voi Con vươn vai thức dậy, bước vào phòng tắm sáng sủa.',
+        prompt: 'Sáng thức dậy, việc đầu tiên bạn Voi Con làm là gì nhỉ?',
+        vocab: ['thức dậy', 'vươn vai', 'phòng tắm'],
+      },
+      {
+        caption: 'Voi Con tự lấy bàn chải màu xanh và bóp một hạt kem đánh răng nhỏ xíu thơm mùi dâu tây.',
+        prompt: 'Kem đánh răng của Voi Con thơm mùi gì thế con?',
+        vocab: ['bàn chải', 'kem đánh răng', 'tự lập'],
+      },
+      {
+        caption: 'Chú chải răng thật kỹ từ trên xuống dưới, từ trong ra ngoài. Bọt trắng nổi lên xốp như đám mây nhỏ!',
+        prompt: 'Con thử làm động tác chải răng vòng tròn giống Voi Con xem nào!',
+        vocab: ['chải răng', 'bọt trắng', 'sạch bong'],
+      },
+      {
+        caption: 'Súc miệng sạch sẽ xong, Voi Con soi gương cười thật tươi với hàm răng trắng sáng và hơi thở thơm mát!',
+        prompt: 'Mỗi ngày con đánh răng mấy lần để răng luôn chắc khỏe?',
+        vocab: ['trắng sáng', 'thơm mát', 'nụ cười'],
+      },
+    ],
+  },
+  {
+    id: 'be-bo-rua-tay-truoc-khi-an',
+    title: 'Bé Bo Rửa Tay Trước Khi Ăn',
+    theme: 'habit',
+    themeLabel: 'Nề nếp & Kiên trì',
+    age: '2–6 tuổi',
+    emoji: '🧼',
+    description: 'Chơi nặn cát ngoài sân xong, bé Bo nhớ rửa tay sạch sẽ bằng xà phòng trước khi ngồi vào bàn ăn cơm.',
+    frames: [
+      {
+        caption: 'Bé Bo chơi xây lâu đài cát ngoài sân rất say mê nên đôi bàn tay dính đầy bụi cát lấm lem.',
+        prompt: 'Con nhìn xem đôi bàn tay của bé Bo sau khi chơi cát thế nào?',
+        vocab: ['lâu đài cát', 'lấm lem', 'ngoài sân'],
+      },
+      {
+        caption: 'Mẹ gọi vào ăn cơm. Bé Bo chạy ngay đến bồn rửa tay, xoa xà phòng tạo thật nhiều bong bóng thơm.',
+        prompt: 'Trước khi ăn cơm, bé Bo nhớ phải làm gì đầu tiên?',
+        vocab: ['xà phòng', 'bong bóng', 'rửa tay'],
+      },
+      {
+        caption: 'Bé rửa sạch từng kẽ ngón tay dưới vòi nước mát lành rồi lau khô bằng chiếc khăn bông mềm màu vàng.',
+        prompt: 'Chiếc khăn lau tay của bé Bo có màu gì thế con?',
+        vocab: ['nước mát', 'lau khô', 'sạch sẽ'],
+      },
+      {
+        caption: 'Đôi bàn tay sạch bong thơm tho rồi! Bé Bo ngồi ngay ngắn vào bàn ăn cơm thật ngon miệng và khỏe mạnh.',
+        prompt: 'Vì sao chúng mình cần rửa tay bằng xà phòng trước khi ăn nhỉ?',
+        vocab: ['ngon miệng', 'khỏe mạnh', 'gọn gàng'],
+      },
+    ],
+  },
+  {
+    id: 'chuyen-thuyen-giay-tren-dong-suoi',
+    title: 'Chuyến Thuyền Giấy Trên Dòng Suối',
+    theme: 'adventure',
+    themeLabel: 'Phiêu lưu vui nhộn',
+    age: '3–7 tuổi',
+    emoji: '⛵',
+    description: 'Chiếc thuyền giấy trắng do bé gấp bắt đầu chuyến phiêu lưu trên dòng suối, gặp cá vàng và dừng bên hoa sen.',
+    frames: [
+      {
+        caption: 'Sau cơn mưa rào, bé khéo léo gấp một chiếc thuyền giấy màu trắng thật xinh có lá cờ nhỏ màu đỏ.',
+        prompt: 'Chiếc thuyền giấy của bé có gắn thêm lá cờ màu gì nào?',
+        vocab: ['thuyền giấy', 'khéo léo', 'lá cờ'],
+      },
+      {
+        caption: 'Bé nhẹ nhàng thả thuyền xuống dòng suối trong vắt. Làn nước mát đẩy chiếc thuyền lướt đi êm ru.',
+        prompt: 'Chiếc thuyền giấy đang trôi ở đâu thế con?',
+        vocab: ['dòng suối', 'trong vắt', 'lướt êm'],
+      },
+      {
+        caption: 'Giữa dòng suối, một chú Cá Vàng ngoi lên vẫy đuôi chào chiếc thuyền giấy như gặp người bạn mới.',
+        prompt: 'Ai vừa ngoi lên chào chiếc thuyền giấy trên dòng suối nhỉ?',
+        vocab: ['cá vàng', 'vẫy đuôi', 'chào hỏi'],
+      },
+      {
+        caption: 'Cuối dòng suối, chiếc thuyền giấy ghé vào một đầm sen hồng nở rộ tuyệt đẹp, kết thúc chuyến du lịch thật vui!',
+        prompt: 'Điểm dừng chân cuối cùng của thuyền giấy có loài hoa gì đẹp thế?',
+        vocab: ['hoa sen', 'cập bến', 'phiêu lưu'],
+      },
+    ],
+  },
+  {
+    id: 'khinh-khi-cau-cua-cao-nho',
+    title: 'Khinh Khí Cầu Của Bạn Cáo Nhỏ',
+    theme: 'adventure',
+    themeLabel: 'Phiêu lưu vui nhộn',
+    age: '3–7 tuổi',
+    emoji: '🦊',
+    description: 'Cáo Nhỏ bước lên chiếc khinh khí cầu rực rỡ bay qua cánh đồng hoa, vẫy chào mây trắng rồi hạ cánh an toàn.',
+    frames: [
+      {
+        caption: 'Trên bãi cỏ xanh, bạn Cáo Nhỏ háo hức bước vào chiếc giỏ của khinh khí cầu sọc cầu vồng thật to.',
+        prompt: 'Bạn Cáo Nhỏ chuẩn bị bay lên trời bằng phương tiện gì thế con?',
+        vocab: ['cáo nhỏ', 'khinh khí cầu', 'háo hức'],
+      },
+      {
+        caption: 'Khinh khí cầu từ từ bay lên cao! Nhìn xuống dưới, cánh đồng hoa vàng trông nhỏ xíu như tấm thảm đẹp.',
+        prompt: 'Từ trên cao nhìn xuống, cánh đồng hoa trông như thế nào nhỉ?',
+        vocab: ['bay cao', 'cánh đồng', 'tấm thảm'],
+      },
+      {
+        caption: 'Lên gần những đám mây trắng xốp, Cáo Nhỏ vẫy tay chào đàn chim én đang bay lượn ngang qua.',
+        prompt: 'Trên bầu trời, Cáo Nhỏ gặp những người bạn nào?',
+        vocab: ['mây trắng', 'chim én', 'vẫy chào'],
+      },
+      {
+        caption: 'Chiều xuống, khinh khí cầu nhẹ nhàng hạ cánh xuống ngọn đồi êm ái. Cáo Nhỏ vui sướng kể cho mọi người nghe chuyến bay tuyệt vời!',
+        prompt: 'Nếu con được ngồi khinh khí cầu, con muốn bay qua nơi nào nhất?',
+        vocab: ['hạ cánh', 'an toàn', 'tuyệt vời'],
       },
     ],
   },

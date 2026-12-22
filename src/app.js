@@ -63,7 +63,7 @@ function updateStatsUI() {
   } else if (done < total) {
     $('#heroNote').textContent = `Giỏi quá! Bé đã khám phá ${done}/${total} bộ tranh và gom ${state.progress.stars} sao ⭐`;
   } else {
-    $('#heroNote').textContent = 'Hoan hô! Bé đã hoàn thành cả 8 bộ tranh truyện rồi đó 🏆';
+    $('#heroNote').textContent = `Hoan hô! Bé đã hoàn thành cả ${total} bộ tranh truyện rồi đó 🏆`;
   }
 }
 
