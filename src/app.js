@@ -1,11 +1,12 @@
-import { PICTURE_STORIES } from './stories.js';
-import { renderPictureFrame } from './illustrations.js';
-import { pictureAudio } from './audio.js';
+import { PICTURE_STORIES } from './stories.js?v=3';
+import { renderPictureFrame } from './illustrations.js?v=3';
+import { pictureAudio } from './audio.js?v=3';
+import { HOTSPOT_AUDIO_KEYS } from './hotspot-audio.js?v=3';
 
 const STORAGE_KEY = 'ke-chuyen-theo-tranh-v1';
 
 const $ = (sel) => document.querySelector(sel);
-const $$ = (sel) => Array.from(document.querySelectorAll(sel));
+const $$ = (sel, root = document) => (root ? Array.from(root.querySelectorAll(sel)) : []);
 
 const state = {
   theme: 'all',
@@ -15,6 +16,7 @@ const state = {
   hideCaption: false,
   autoPlay: false,
   autoTimer: null,
+  orderWinTimer: null,
   orderPool: [],
   orderPicked: [],
   recordingKey: null,
@@ -120,6 +122,10 @@ function stopAutoPlay() {
     clearTimeout(state.autoTimer);
     state.autoTimer = null;
   }
+  if (state.orderWinTimer) {
+    clearTimeout(state.orderWinTimer);
+    state.orderWinTimer = null;
+  }
   pictureAudio.stopSpeak();
   updateAutoPlayBtn();
 }
@@ -151,6 +157,7 @@ function playAutoFromCurrent() {
       } else {
         state.autoPlay = false;
         updateAutoPlayBtn();
+        pictureAudio.sfxSuccess();
         showToast('🎉 Đã kể xong cả 4 bức tranh rồi!');
       }
     },
@@ -179,6 +186,9 @@ function openStory(storyId) {
 
 function closeStory() {
   stopAutoPlay();
+  pictureAudio.stopRecorder();
+  state.recordingKey = null;
+  if (!state.currentStory) return;
   state.currentStory = null;
   $('#storyView').hidden = true;
   $('#libraryView').hidden = false;
@@ -188,6 +198,8 @@ function closeStory() {
 
 function switchMode(mode) {
   stopAutoPlay();
+  pictureAudio.stopRecorder();
+  state.recordingKey = null;
   state.mode = mode;
 
   $$('.mode-tab').forEach((tab) => {
@@ -224,9 +236,11 @@ function renderReadMode() {
     node.addEventListener('click', () => {
       const hint = node.getAttribute('data-hint');
       if (!hint) return;
+      if (state.autoPlay) stopAutoPlay();
       pictureAudio.sfxPop();
       $('#hotspotTip').textContent = `✨ ${hint}`;
-      pictureAudio.speak(hint);
+      const audioKey = HOTSPOT_AUDIO_KEYS[hint] || null;
+      pictureAudio.speak(hint, null, audioKey);
     });
   });
 
@@ -258,7 +272,9 @@ function renderReadMode() {
     state.progress.stars += 2;
     saveProgress();
     updateStatsUI();
-    pictureAudio.sfxSuccess();
+    if (!state.autoPlay) {
+      pictureAudio.sfxSuccess();
+    }
     showToast('🌟 Tuyệt vời! Bé hoàn thành bộ tranh và nhận +2 sao!');
   }
 }
@@ -267,6 +283,12 @@ function renderReadMode() {
 function initOrderPuzzle() {
   const story = state.currentStory;
   if (!story) return;
+
+  if (state.orderWinTimer) {
+    clearTimeout(state.orderWinTimer);
+    state.orderWinTimer = null;
+  }
+  pictureAudio.stopSpeak();
 
   const indices = [0, 1, 2, 3];
   // Xáo trộn sao cho không trùng nguyên thứ tự 0,1,2,3
@@ -345,7 +367,13 @@ function checkOrderAnswer() {
     fb.classList.remove('wrong');
     fb.textContent = '🎉 Chính xác 100%! Bé xếp cốt truyện siêu giỏi luôn!';
     pictureAudio.sfxSuccess();
-    pictureAudio.speak('Hoan hô! Bé đã xếp đúng thứ tự cả bốn bức tranh rồi!', null, 'order-win');
+    clearTimeout(state.orderWinTimer);
+    state.orderWinTimer = setTimeout(() => {
+      state.orderWinTimer = null;
+      if (state.currentStory && state.mode === 'order') {
+        pictureAudio.speak('Hoan hô! Bé đã xếp đúng thứ tự cả bốn bức tranh rồi!', null, 'order-win');
+      }
+    }, 480);
     if (!state.progress.puzzleSolvedIds.includes(story.id)) {
       state.progress.puzzleSolvedIds.push(story.id);
       state.progress.stars += 3;
@@ -412,13 +440,17 @@ function renderCreateMode() {
           showToast('🎙️ Đang thu âm giọng kể của bé...');
         } else if (status === 'saved') {
           state.recordingKey = null;
-          pictureAudio.sfxSuccess();
-          showToast('✅ Đã lưu đoạn thu âm giọng bé!');
+          if (state.currentStory && state.mode === 'create') {
+            pictureAudio.sfxSuccess();
+            showToast('✅ Đã lưu đoạn thu âm giọng bé!');
+          }
         } else {
           state.recordingKey = null;
           showToast(status);
         }
-        renderCreateMode();
+        if (state.currentStory && state.mode === 'create') {
+          renderCreateMode();
+        }
       });
     });
   });
@@ -432,7 +464,14 @@ function renderCreateMode() {
 }
 
 function bindEvents() {
-  $('#brandHome').addEventListener('click', closeStory);
+  const brandHome = $('#brandHome');
+  brandHome.addEventListener('click', closeStory);
+  brandHome.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      closeStory();
+    }
+  });
   $('#btnBackHome').addEventListener('click', closeStory);
 
   $$('#themeFilters .filter-btn').forEach((btn) => {
@@ -519,9 +558,28 @@ function bindEvents() {
       showToast('Bé hãy viết vài dòng lời kể vào các ô tranh trước nhé!');
       return;
     }
-    pictureAudio.speak(combined);
-    showToast('🔊 Đang đọc lại câu chuyện do bé sáng tạo!');
+    const ok = pictureAudio.speak(combined);
+    if (ok) {
+      showToast('🔊 Đang đọc lại câu chuyện do bé sáng tạo!');
+    } else {
+      showToast('⚠️ Thiết bị chưa hỗ trợ đọc văn bản tự động, bé thử bấm Nghe giọng bé nhé!');
+    }
   });
+
+  const pauseAudioOnHide = () => {
+    stopAutoPlay();
+    pictureAudio.stopRecorder();
+    state.recordingKey = null;
+    if (pictureAudio.bgMusicOn) {
+      pictureAudio.stopBgMusic();
+      $('#btnBgMusic').setAttribute('aria-pressed', 'false');
+      $('#bgMusicLabel').textContent = 'Nhạc nền';
+    }
+  };
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) pauseAudioOnHide();
+  });
+  window.addEventListener('pagehide', pauseAudioOnHide);
 }
 
 // Khởi động
