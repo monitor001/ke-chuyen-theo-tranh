@@ -491,6 +491,24 @@ function bindEvents() {
     }
   });
 
+  $$('.speed-chip').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      pictureAudio.speechRate = Number(btn.dataset.rate) || 0.95;
+      $$('.speed-chip').forEach((b) => b.classList.toggle('active', b === btn));
+      if (pictureAudio.voiceEl) {
+        pictureAudio.voiceEl.playbackRate = pictureAudio.speechRate;
+      }
+      showToast(`Đã chỉnh giọng đọc: ${btn.textContent.trim()}`);
+    });
+  });
+
+  $('#btnBgMusic').addEventListener('click', () => {
+    const on = pictureAudio.toggleBgMusic();
+    $('#btnBgMusic').setAttribute('aria-pressed', String(on));
+    $('#bgMusicLabel').textContent = on ? 'Đang phát nhạc' : 'Nhạc nền';
+    showToast(on ? '🎵 Đã bật nhạc nền dịu nhẹ' : '🔇 Đã tắt nhạc nền');
+  });
+
   $('#btnResetOrder').addEventListener('click', initOrderPuzzle);
 
   $('#btnPlayMyStory').addEventListener('click', () => {

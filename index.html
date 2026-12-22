@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css" />
+  <link rel="stylesheet" href="./styles.css?v=2" />
 </head>
 <body>
   <!-- Nền bầu trời tươi sáng -->
@@ -32,6 +32,10 @@
     </div>
 
     <div class="topbar-stats">
+      <button class="pill-stat music-btn" id="btnBgMusic" type="button" aria-pressed="false" title="Bật/tắt nhạc nền dịu nhẹ">
+        <span aria-hidden="true">🎵</span>
+        <span id="bgMusicLabel">Nhạc nền</span>
+      </button>
       <div class="pill-stat" title="Số bộ tranh bé đã hoàn thành">
         <span aria-hidden="true">🏆</span>
         <span id="topDoneCount">0/20</span>
@@ -150,6 +154,14 @@
           <div class="thumb-strip" id="thumbStrip"></div>
           <button class="nav-btn primary" id="btnNextFrame" type="button">Tranh sau →</button>
         </div>
+
+        <!-- Tốc độ giọng đọc -->
+        <div class="speed-bar" role="group" aria-label="Tốc độ giọng đọc">
+          <span class="speed-label">Giọng đọc:</span>
+          <button class="speed-chip" data-rate="0.82" type="button">🐢 Chậm dịu</button>
+          <button class="speed-chip active" data-rate="0.95" type="button">✨ Vừa phải</button>
+          <button class="speed-chip" data-rate="1.08" type="button">🚀 Tự nhiên</button>
+        </div>
       </div>
     </section>
 
@@ -188,6 +200,6 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-  <script type="module" src="./src/app.js"></script>
+  <script type="module" src="./src/app.js?v=2"></script>
 </body>
 </html>

@@ -137,6 +137,19 @@ button {
   color: #a16207;
 }
 
+.pill-stat.music-btn {
+  cursor: pointer;
+  background: #fff7ed;
+  border-color: #fdba74;
+  color: #c2410c;
+}
+
+.pill-stat.music-btn[aria-pressed="true"] {
+  background: #f97316;
+  border-color: #ea580c;
+  color: #fff;
+}
+
 /* Container */
 .container {
   position: relative;
@@ -645,6 +658,39 @@ button {
   background: var(--accent);
   border-color: var(--accent-dark);
   color: #fff;
+}
+
+.speed-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1.5px dashed var(--border);
+}
+
+.speed-label {
+  font-size: 0.86rem;
+  font-weight: 800;
+  color: var(--muted);
+}
+
+.speed-chip {
+  padding: 6px 13px;
+  border-radius: 999px;
+  font-size: 0.84rem;
+  font-weight: 800;
+  background: var(--surface-soft);
+  border: 1.5px solid var(--border);
+  color: var(--muted);
+}
+
+.speed-chip.active {
+  background: #ffedd5;
+  border-color: #f97316;
+  color: #c2410c;
 }
 
 /* Mode 2: Order */

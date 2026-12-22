@@ -7,6 +7,68 @@ class PictureAudioHelper {
     this.chunks = [];
     this.recordings = new Map(); // key: `${storyId}-${frameIdx}` -> blobUrl
     this.voiceEl = null;
+    this.speechRate = 0.95;
+    this.bgMusicOn = false;
+    this.bgTimer = null;
+    this.bgGain = null;
+  }
+
+  toggleBgMusic() {
+    if (this.bgMusicOn) {
+      this.stopBgMusic();
+      return false;
+    }
+    this.startBgMusic();
+    return true;
+  }
+
+  startBgMusic() {
+    this.stopBgMusic();
+    const ctx = this.ensureCtx();
+    if (!ctx) return;
+    this.bgMusicOn = true;
+    this.bgGain = ctx.createGain();
+    this.bgGain.gain.value = 0.08;
+    this.bgGain.connect(ctx.destination);
+
+    // Giai điệu hộp nhạc dịu nhẹ ấm áp cho sách tranh (ngũ cung Đô trưởng)
+    const melody = [
+      329.63, 392.0, 440.0, 523.25, 440.0, 392.0, 329.63, 293.66,
+      261.63, 329.63, 392.0, 440.0, 392.0, 0, 329.63, 293.66,
+    ];
+    let step = 0;
+    const tick = () => {
+      if (!this.bgMusicOn || !this.ctx || !this.bgGain) return;
+      const freq = melody[step % melody.length];
+      step += 1;
+      if (!freq) return;
+      const osc = this.ctx.createOscillator();
+      const g = this.ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.value = freq;
+      const now = this.ctx.currentTime;
+      g.gain.setValueAtTime(0.0001, now);
+      g.gain.exponentialRampToValueAtTime(0.55, now + 0.06);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + 1.15);
+      osc.connect(g);
+      g.connect(this.bgGain);
+      osc.start(now);
+      osc.stop(now + 1.2);
+    };
+    tick();
+    this.bgTimer = setInterval(tick, 760);
+  }
+
+  stopBgMusic() {
+    this.bgMusicOn = false;
+    if (this.bgTimer) {
+      clearInterval(this.bgTimer);
+      this.bgTimer = null;
+    }
+    if (this.bgGain) {
+      try { this.bgGain.disconnect(); } catch { /* ignore */ }
+      this.bgGain = null;
+    }
   }
 
   ensureCtx() {
@@ -60,7 +122,7 @@ class PictureAudioHelper {
       if (!('speechSynthesis' in window)) return false;
       const utter = new SpeechSynthesisUtterance(text);
       utter.lang = 'vi-VN';
-      utter.rate = 0.94;
+      utter.rate = this.speechRate;
       const voices = window.speechSynthesis.getVoices() || [];
       const vi = voices.find((v) => /^vi/i.test(v.lang));
       if (vi) utter.voice = vi;
@@ -71,6 +133,8 @@ class PictureAudioHelper {
 
     if (audioKey) {
       const el = new Audio(`./assets/audio/${audioKey}.mp3`);
+      el.playbackRate = Math.max(0.75, Math.min(1.25, this.speechRate));
+      if ('preservesPitch' in el) el.preservesPitch = true;
       this.voiceEl = el;
       el.onended = () => {
         this.voiceEl = null;
