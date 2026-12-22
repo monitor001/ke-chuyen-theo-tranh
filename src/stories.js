@@ -1,4 +1,4 @@
-// 16 bộ tranh truyện tương tác (mỗi bộ 4 khung tranh rõ ràng theo trình tự Mở đầu -> Diễn biến -> Cao trào -> Kết thúc)
+// 20 bộ tranh truyện tương tác thuộc 6 thể loại mầm non (80 khung tranh theo trình tự 4 bước)
 
 export const PICTURE_STORIES = [
   {
@@ -494,6 +494,132 @@ export const PICTURE_STORIES = [
         caption: 'Chiều xuống, khinh khí cầu nhẹ nhàng hạ cánh xuống ngọn đồi êm ái. Cáo Nhỏ vui sướng kể cho mọi người nghe chuyến bay tuyệt vời!',
         prompt: 'Nếu con được ngồi khinh khí cầu, con muốn bay qua nơi nào nhất?',
         vocab: ['hạ cánh', 'an toàn', 'tuyệt vời'],
+      },
+    ],
+  },
+  // ===== THỂ LOẠI MỚI 5: CỔ TÍCH VIỆT NAM =====
+  {
+    id: 'cay-khe-ngot-cua-nguoi-em',
+    title: 'Cây Khế Ngọt Của Người Em',
+    theme: 'folktale',
+    themeLabel: 'Cổ tích Việt Nam',
+    age: '3–6 tuổi',
+    emoji: '🏮',
+    description: 'Người em hiền lành chăm sóc cây khế trĩu quả vàng ươm và vui vẻ chia sẻ cùng chú chim lớn tốt bụng.',
+    frames: [
+      {
+        caption: 'Bên mái nhà nhỏ có một cây khế cao lớn. Người em hiền lành ngày nào cũng tưới nước chăm sóc cho cây.',
+        prompt: 'Người em đang làm gì để cây khế lớn nhanh và ra quả ngọt?',
+        vocab: ['cây khế', 'tưới nước', 'chăm chỉ'],
+      },
+      {
+        caption: 'Đến mùa quả chín, trên cành khế trĩu nặng những quả khế màu vàng tươi hình ngôi sao thật đẹp.',
+        prompt: 'Quả khế chín có màu gì và giống hình gì thế con?',
+        vocab: ['quả chín', 'vàng tươi', 'ngôi sao'],
+      },
+      {
+        caption: 'Một chú chim lớn lông rực rỡ bay đến ăn khế chín. Người em mỉm cười hiền hậu mời chim ăn thật no.',
+        prompt: 'Người em có tốt bụng khi chia sẻ khế ngọt cho chú chim không?',
+        vocab: ['chim lớn', 'chia sẻ', 'tốt bụng'],
+      },
+      {
+        caption: 'Chú chim cảm động tặng lại người em túi quà nhỏ ấm áp. Nhờ lòng hiền lành, khu vườn lúc nào cũng đầy tiếng cười!',
+        prompt: 'Ở nhà con thích làm việc tốt gì giúp đỡ ông bà và ba mẹ?',
+        vocab: ['lòng tốt', 'cảm ơn', 'hạnh phúc'],
+      },
+    ],
+  },
+  {
+    id: 'chu-cuoi-va-cay-da-trung-thu',
+    title: 'Chú Cuội Và Đêm Trung Thu',
+    theme: 'folktale',
+    themeLabel: 'Cổ tích Việt Nam',
+    age: '3–6 tuổi',
+    emoji: '🌕',
+    description: 'Đêm rằm Trung Thu trăng tròn sáng tỏ, các bạn nhỏ rước đèn ông sao và ngắm chú Cuội dưới gốc cây đa.',
+    frames: [
+      {
+        caption: 'Tối rằm tháng Tám, vầng trăng tròn vành vạnh nhô lên sau lũy tre làng tỏa ánh sáng vàng dịu.',
+        prompt: 'Đêm Trung Thu ông Trăng có hình tròn hay hình khuyết vậy con?',
+        vocab: ['trung thu', 'trăng tròn', 'sáng tỏ'],
+      },
+      {
+        caption: 'Các bạn nhỏ trong làng háo hức cầm chiếc đèn ông sao đỏ rực đi rước đèn quanh sân đình.',
+        prompt: 'Chiếc đèn Trung Thu trên tay bạn nhỏ có hình gì nhỉ?',
+        vocab: ['đèn ông sao', 'rước đèn', 'vui nhộn'],
+      },
+      {
+        caption: 'Ngước nhìn lên mặt trăng sáng, bé thấy bóng cây đa cổ thụ và chú Cuội hiền lành đang mỉm cười.',
+        prompt: 'Con nhìn thấy ai đang ngồi dưới gốc cây đa trên mặt trăng?',
+        vocab: ['chú cuội', 'cây đa', 'mặt trăng'],
+      },
+      {
+        caption: 'Cả nhà cùng ngồi quây quần bên mâm cỗ có bánh nướng, bánh dẻo và trái cây đón đêm Trung Thu thật ấm áp!',
+        prompt: 'Trong ngày Trung Thu con thích nhất điều gì nào?',
+        vocab: ['bánh trung thu', 'sum họp', 'ấm áp'],
+      },
+    ],
+  },
+  // ===== THỂ LOẠI MỚI 6: CẢM XÚC & LỄ PHÉP =====
+  {
+    id: 'be-na-biet-noi-loi-xin-loi',
+    title: 'Bé Na Biết Nói Lời Xin Lỗi',
+    theme: 'feelings',
+    themeLabel: 'Cảm xúc & Lễ phép',
+    age: '3–6 tuổi',
+    emoji: '💗',
+    description: 'Lỡ làm đổ tháp gỗ của bạn, bé Na dũng cảm nói lời xin lỗi và cùng bạn xây lại tòa tháp cao đẹp hơn.',
+    frames: [
+      {
+        caption: 'Bạn Bi đang chăm chú xếp một tòa tháp bằng những khối gỗ nhiều màu sắc thật cao và đẹp.',
+        prompt: 'Bạn Bi đang chơi trò chơi gì thế con?',
+        vocab: ['tháp gỗ', 'xếp hình', 'chăm chú'],
+      },
+      {
+        caption: 'Bé Na chạy ngang qua hơi vội nên lỡ chạm nhẹ làm tòa tháp gỗ đổ xuống sàn. Bạn Bi hơi buồn.',
+        prompt: 'Khi tháp gỗ bị đổ, con thấy bạn Bi đang cảm thấy thế nào?',
+        vocab: ['lỡ tay', 'bị đổ', 'hơi buồn'],
+      },
+      {
+        caption: 'Bé Na dừng lại ngay, nhẹ nhàng nói: "Mình xin lỗi bạn Bi nhé! Để mình giúp bạn xếp lại nha."',
+        prompt: 'Bé Na đã nói lời hay gì để làm bạn Bi vui lên?',
+        vocab: ['xin lỗi', 'lễ phép', 'dũng cảm'],
+      },
+      {
+        caption: 'Hai bạn cùng chung tay xếp lại tòa tháp gỗ còn cao và vững hơn trước nữa. Cả hai cười thật tươi!',
+        prompt: 'Khi mình biết xin lỗi và giúp bạn, tình bạn sẽ thế nào nhỉ?',
+        vocab: ['làm hòa', 'chung tay', 'vui vẻ'],
+      },
+    ],
+  },
+  {
+    id: 'gau-con-hit-tho-khi-hoi-gian',
+    title: 'Gấu Con Hít Thở Khi Hơi Giận',
+    theme: 'feelings',
+    themeLabel: 'Cảm xúc & Lễ phép',
+    age: '3–6 tuổi',
+    emoji: '🌬️',
+    description: 'Khi lắp ghép mãi chưa khớp khiến lòng hơi bực, Gấu Con nhớ hít thở thật chậm để bình tĩnh và làm thành công.',
+    frames: [
+      {
+        caption: 'Gấu Con đang lắp ghép một chiếc xe gỗ nhỏ nhưng thử hai lần mà bánh xe vẫn chưa khớp vào trục.',
+        prompt: 'Bạn Gấu Con đang gặp khó khăn gì khi lắp chiếc xe gỗ?',
+        vocab: ['lắp ghép', 'xe gỗ', 'khó khăn'],
+      },
+      {
+        caption: 'Gấu Con hơi nhíu mày và thấy hai má nóng lên một chút vì bực mình.',
+        prompt: 'Khi không làm được ngay một việc khó, con có hay thấy hơi bực như Gấu Con không?',
+        vocab: ['hơi giận', 'nhíu mày', 'cảm xúc'],
+      },
+      {
+        caption: 'Gấu Con nhớ lời cô giáo dặn: đặt tay lên bụng, hít vào một hơi như ngửi hoa rồi thổi ra thật chậm!',
+        prompt: 'Con thử cùng Gấu Con hít vào một hơi và thổi ra thật chậm xem nào!',
+        vocab: ['hít thở', 'bình tĩnh', 'thư giãn'],
+      },
+      {
+        caption: 'Bình tĩnh lại rồi, Gấu Con quan sát kỹ và lắp khớp ngay bánh xe! Chiếc xe gỗ lăn bon bon thật tuyệt!',
+        prompt: 'Nhờ bình tĩnh hít thở, Gấu Con đã làm được điều gì thật giỏi?',
+        vocab: ['thành công', 'kiên nhẫn', 'tự hào'],
       },
     ],
   },
