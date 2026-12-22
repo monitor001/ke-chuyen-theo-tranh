@@ -485,6 +485,18 @@ button {
   color: #fff;
 }
 
+.tool-btn.autoplay {
+  background: #22c55e;
+  border-color: #16a34a;
+  color: #fff;
+}
+
+.tool-btn.autoplay[aria-pressed="true"] {
+  background: #dc2626;
+  border-color: #b91c1c;
+  color: #fff;
+}
+
 .tool-btn[aria-pressed="true"] {
   background: #fef08a;
   border-color: #eab308;
@@ -505,6 +517,12 @@ button {
   height: auto;
   max-height: 360px;
   display: block;
+  animation: frameFlipIn 0.35s ease;
+}
+
+@keyframes frameFlipIn {
+  from { opacity: 0.35; transform: scale(0.985); }
+  to { opacity: 1; transform: scale(1); }
 }
 
 .svg-frame-box .hotspot {

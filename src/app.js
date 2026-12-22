@@ -13,6 +13,8 @@ const state = {
   mode: 'read', // 'read' | 'order' | 'create'
   frameIdx: 0,
   hideCaption: false,
+  autoPlay: false,
+  autoTimer: null,
   orderPool: [],
   orderPicked: [],
   recordingKey: null,
@@ -112,11 +114,55 @@ function renderBookGrid() {
   });
 }
 
+function stopAutoPlay() {
+  state.autoPlay = false;
+  if (state.autoTimer) {
+    clearTimeout(state.autoTimer);
+    state.autoTimer = null;
+  }
+  pictureAudio.stopSpeak();
+  updateAutoPlayBtn();
+}
+
+function updateAutoPlayBtn() {
+  const btn = $('#btnAutoStory');
+  if (!btn) return;
+  btn.setAttribute('aria-pressed', String(state.autoPlay));
+  btn.textContent = state.autoPlay ? '⏹️ Dừng tự kể' : '▶️ Tự kể cả bộ tranh';
+}
+
+function playAutoFromCurrent() {
+  const story = state.currentStory;
+  if (!story || !state.autoPlay) return;
+  const idx = state.frameIdx;
+  const text = story.frames[idx].caption;
+  updateAutoPlayBtn();
+  pictureAudio.speak(
+    text,
+    () => {
+      if (!state.autoPlay || !state.currentStory) return;
+      if (state.frameIdx < state.currentStory.frames.length - 1) {
+        state.autoTimer = setTimeout(() => {
+          if (!state.autoPlay || !state.currentStory) return;
+          state.frameIdx += 1;
+          renderReadMode();
+          playAutoFromCurrent();
+        }, 850);
+      } else {
+        state.autoPlay = false;
+        updateAutoPlayBtn();
+        showToast('🎉 Đã kể xong cả 4 bức tranh rồi!');
+      }
+    },
+    `${story.id}-f${idx}`,
+  );
+}
+
 function openStory(storyId) {
   const story = PICTURE_STORIES.find((s) => s.id === storyId);
   if (!story) return;
 
-  pictureAudio.stopSpeak();
+  stopAutoPlay();
   state.currentStory = story;
   state.mode = 'read';
   state.frameIdx = 0;
@@ -132,7 +178,7 @@ function openStory(storyId) {
 }
 
 function closeStory() {
-  pictureAudio.stopSpeak();
+  stopAutoPlay();
   state.currentStory = null;
   $('#storyView').hidden = true;
   $('#libraryView').hidden = false;
@@ -141,7 +187,7 @@ function closeStory() {
 }
 
 function switchMode(mode) {
-  pictureAudio.stopSpeak();
+  stopAutoPlay();
   state.mode = mode;
 
   $$('.mode-tab').forEach((tab) => {
@@ -201,7 +247,7 @@ function renderReadMode() {
 
   $$('.thumb-dot', $('#thumbStrip')).forEach((btn) => {
     btn.addEventListener('click', () => {
-      pictureAudio.stopSpeak();
+      stopAutoPlay();
       state.frameIdx = Number(btn.dataset.i);
       renderReadMode();
     });
@@ -403,14 +449,14 @@ function bindEvents() {
 
   $('#btnPrevFrame').addEventListener('click', () => {
     if (!state.currentStory || state.frameIdx === 0) return;
-    pictureAudio.stopSpeak();
+    stopAutoPlay();
     state.frameIdx -= 1;
     renderReadMode();
   });
 
   $('#btnNextFrame').addEventListener('click', () => {
     if (!state.currentStory) return;
-    pictureAudio.stopSpeak();
+    stopAutoPlay();
     if (state.frameIdx < state.currentStory.frames.length - 1) {
       state.frameIdx += 1;
       renderReadMode();
@@ -426,8 +472,23 @@ function bindEvents() {
 
   $('#btnSpeakFrame').addEventListener('click', () => {
     if (!state.currentStory) return;
+    stopAutoPlay();
     const text = state.currentStory.frames[state.frameIdx].caption;
     pictureAudio.speak(text, null, `${state.currentStory.id}-f${state.frameIdx}`);
+  });
+
+  $('#btnAutoStory').addEventListener('click', () => {
+    if (!state.currentStory) return;
+    if (state.autoPlay) {
+      stopAutoPlay();
+    } else {
+      if (state.frameIdx >= state.currentStory.frames.length - 1) {
+        state.frameIdx = 0;
+        renderReadMode();
+      }
+      state.autoPlay = true;
+      playAutoFromCurrent();
+    }
   });
 
   $('#btnResetOrder').addEventListener('click', initOrderPuzzle);
