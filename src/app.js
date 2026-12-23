@@ -1,5 +1,5 @@
 import { PICTURE_STORIES } from './stories.js?v=3';
-import { renderPictureFrame } from './illustrations.js?v=3';
+import { renderPictureFrame } from './illustrations.js?v=4';
 import { pictureAudio } from './audio.js?v=3';
 import { HOTSPOT_AUDIO_KEYS } from './hotspot-audio.js?v=3';
 
