@@ -9,7 +9,7 @@
   <meta name="theme-color" content="#f97316" />
   <link rel="icon" type="image/svg+xml" href="./icon.svg" />
   <link rel="manifest" href="./manifest.webmanifest" />
-  <link rel="stylesheet" href="./styles.css?v=3" />
+  <link rel="stylesheet" href="./styles.css?v=4" />
 </head>
 <body>
   <!-- Nền bầu trời tươi sáng -->
@@ -131,16 +131,17 @@
           </div>
         </div>
 
-        <!-- Khung tranh minh họa (ảnh AI, dự phòng SVG) -->
-        <div class="svg-frame-box" id="readSvgContainer"></div>
+        <!-- Khung tranh minh họa (ảnh AI, dự phòng SVG) + lời kể phủ lên ảnh -->
+        <div class="frame-visual">
+          <div class="svg-frame-box" id="readSvgContainer"></div>
+          <div class="caption-box" id="captionBox">
+            <p class="caption-text" id="readCaption"></p>
+          </div>
+        </div>
+
+        <div class="vocab-row" id="vocabRow"></div>
         <div class="hotspot-tip" id="hotspotTip">💡 Mẹo: Hãy chạm vào các nhân vật hoặc đồ vật trong tranh để nghe gợi ý vui nhé!</div>
         <div class="hotspot-chips" id="hotspotChips" hidden></div>
-
-        <!-- Lời kể + câu hỏi gợi mở -->
-        <div class="caption-box" id="captionBox">
-          <p class="caption-text" id="readCaption"></p>
-          <div class="vocab-row" id="vocabRow"></div>
-        </div>
 
         <div class="prompt-card">
           <strong>💬 Gợi ý hỏi bé quan sát tranh:</strong>
