@@ -1,5 +1,6 @@
 import { PICTURE_STORIES } from './stories.js?v=3';
 import { renderPictureFrame } from './illustrations.js?v=4';
+import { GENERATED_PICTURE_IMAGE_KEYS } from './generated-picture-images.js';
 import { pictureAudio } from './audio.js?v=3';
 import { HOTSPOT_AUDIO_KEYS } from './hotspot-audio.js?v=3';
 
@@ -71,6 +72,53 @@ function updateStatsUI() {
   }
 }
 
+const escapeHtml = (value) => String(value ?? '')
+  .replace(/&/g, '&amp;')
+  .replace(/</g, '&lt;')
+  .replace(/>/g, '&gt;')
+  .replace(/"/g, '&quot;');
+
+function storyById(storyId) {
+  return PICTURE_STORIES.find(story => story.id === storyId);
+}
+
+function renderPictureArt(storyId, frameIdx) {
+  if (GENERATED_PICTURE_IMAGE_KEYS.has(`${storyId}:${frameIdx}`)) {
+    const story = storyById(storyId);
+    const alt = story ? `${story.title} - tranh ${frameIdx + 1}` : `Tranh ${frameIdx + 1}`;
+    return `<img class="picture-ai-img" src="./assets/images/${storyId}-f${frameIdx}.jpg" alt="${escapeHtml(alt)}" loading="lazy" />`;
+  }
+  return renderPictureFrame(storyId, frameIdx);
+}
+
+function playHotspotHint(hint) {
+  if (!hint) return;
+  if (state.autoPlay) stopAutoPlay();
+  pictureAudio.sfxPop();
+  $('#hotspotTip').textContent = `✨ ${hint}`;
+  const audioKey = HOTSPOT_AUDIO_KEYS[hint] || null;
+  pictureAudio.speak(hint, null, audioKey);
+}
+
+function renderHotspotChips(hints) {
+  const box = $('#hotspotChips');
+  if (!box) return;
+  box.innerHTML = '';
+  const uniqueHints = Array.isArray(hints) ? [...new Set(hints)] : [];
+  if (uniqueHints.length === 0) {
+    box.hidden = true;
+    return;
+  }
+  box.hidden = false;
+  box.innerHTML = uniqueHints.map((hint) => {
+    const label = hint.length > 44 ? `${hint.slice(0, 44)}…` : hint;
+    return `<button class="hint-chip" type="button" data-hint="${escapeHtml(hint)}">💡 ${escapeHtml(label)}</button>`;
+  }).join('');
+  $$('.hint-chip', box).forEach((button) => {
+    button.addEventListener('click', () => playHotspotHint(button.dataset.hint));
+  });
+}
+
 function renderBookGrid() {
   const grid = $('#bookGrid');
   const doneSet = new Set(state.progress.completedStoryIds);
@@ -85,7 +133,7 @@ function renderBookGrid() {
       return `
         <article class="book-card" data-story-id="${story.id}" tabindex="0" role="button" aria-label="Mở bộ tranh ${story.title}">
           <div class="book-thumb">
-            ${renderPictureFrame(story.id, 0)}
+            ${renderPictureArt(story.id, 0)}
             <div class="book-badges">
               <span class="b-pill">${story.emoji} 4 tranh</span>
               ${isDone ? '<span class="b-pill done">✓ Đã đọc</span>' : ''}
@@ -228,21 +276,27 @@ function renderReadMode() {
 
   $('#frameCounter').textContent = `Tranh ${idx + 1} / ${total}`;
   const svgBox = $('#readSvgContainer');
-  svgBox.innerHTML = renderPictureFrame(story.id, idx);
-  $('#hotspotTip').textContent = '💡 Mẹo: Chạm vào nhân vật hoặc đồ vật trong tranh để nghe gợi ý vui nhé!';
-
-  // Gắn sự kiện hotspot trong SVG
-  $$('.hotspot', svgBox).forEach((node) => {
-    node.addEventListener('click', () => {
-      const hint = node.getAttribute('data-hint');
-      if (!hint) return;
-      if (state.autoPlay) stopAutoPlay();
-      pictureAudio.sfxPop();
-      $('#hotspotTip').textContent = `✨ ${hint}`;
-      const audioKey = HOTSPOT_AUDIO_KEYS[hint] || null;
-      pictureAudio.speak(hint, null, audioKey);
+  const frameMarkup = renderPictureFrame(story.id, idx);
+  if (GENERATED_PICTURE_IMAGE_KEYS.has(`${story.id}:${idx}`)) {
+    svgBox.innerHTML = `<img class="picture-ai-frame" src="./assets/images/${story.id}-f${idx}.jpg" alt="${escapeHtml(`${story.title} - tranh ${idx + 1}`)}" />`;
+    const temp = document.createElement('div');
+    temp.innerHTML = frameMarkup;
+    const hints = Array.from(temp.querySelectorAll('.hotspot[data-hint]'))
+      .map((node) => node.getAttribute('data-hint'))
+      .filter(Boolean);
+    renderHotspotChips(hints);
+    $('#hotspotTip').textContent = hints.length > 0
+      ? '💡 Chạm vào các gợi ý bên dưới để nghe nhé!'
+      : '💡 Tranh minh họa AI';
+  } else {
+    svgBox.innerHTML = frameMarkup;
+    renderHotspotChips([]);
+    $('#hotspotTip').textContent = '💡 Mẹo: Chạm vào nhân vật hoặc đồ vật trong tranh để nghe gợi ý vui nhé!';
+    // Gắn sự kiện hotspot trong SVG
+    $$('.hotspot', svgBox).forEach((node) => {
+      node.addEventListener('click', () => playHotspotHint(node.getAttribute('data-hint')));
     });
-  });
+  }
 
   $('#readCaption').textContent = frame.caption;
   $('#captionBox').classList.toggle('hidden-text', state.hideCaption);
@@ -320,7 +374,7 @@ function renderOrderPuzzle() {
       return `
         <div class="order-slot filled" data-pos="${pos}" title="Bấm để bỏ tranh này ra">
           <span class="slot-num">${pos + 1}</span>
-          ${renderPictureFrame(story.id, pickedFrameIdx)}
+          ${renderPictureArt(story.id, pickedFrameIdx)}
         </div>
       `;
     })
@@ -340,7 +394,7 @@ function renderOrderPuzzle() {
   poolEl.innerHTML = state.orderPool
     .map((frameIdx) => `
       <div class="pool-card ${usedSet.has(frameIdx) ? 'used' : ''}" data-frame="${frameIdx}">
-        ${renderPictureFrame(story.id, frameIdx)}
+        ${renderPictureArt(story.id, frameIdx)}
       </div>
     `)
     .join('');
@@ -403,7 +457,7 @@ function renderCreateMode() {
       const hasRec = pictureAudio.hasRecording(recKey);
       return `
         <div class="create-item">
-          <div class="create-item-svg">${renderPictureFrame(story.id, i)}</div>
+          <div class="create-item-svg">${renderPictureArt(story.id, i)}</div>
           <div class="create-item-body">
             <label class="create-label" for="cap-${i}">Tranh ${i + 1} — Lời kể của bé:</label>
             <textarea class="create-textarea" id="cap-${i}" data-idx="${i}" placeholder="Gợi ý: ${frame.prompt}">${saved[i] || ''}</textarea>
