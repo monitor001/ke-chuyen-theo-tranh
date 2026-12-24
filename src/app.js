@@ -182,7 +182,7 @@ function updateAutoPlayBtn() {
   const btn = $('#btnAutoStory');
   if (!btn) return;
   btn.setAttribute('aria-pressed', String(state.autoPlay));
-  btn.textContent = state.autoPlay ? '⏹️ Dừng tự kể' : '▶️ Tự kể cả bộ tranh';
+  btn.textContent = state.autoPlay ? '⏹️ Dừng tự kể' : '▶️ Tự kể';
 }
 
 function playAutoFromCurrent() {
@@ -244,6 +244,93 @@ function closeStory() {
   renderBookGrid();
 }
 
+function getVisiblePictureStories() {
+  return PICTURE_STORIES.filter((story) => state.theme === 'all' || story.theme === state.theme);
+}
+
+function getAdjacentPictureStory(delta) {
+  if (!state.currentStory) return null;
+  let list = getVisiblePictureStories();
+  if (list.length < 2 || !list.some((story) => story.id === state.currentStory.id)) {
+    list = PICTURE_STORIES;
+  }
+  const idx = list.findIndex((story) => story.id === state.currentStory.id);
+  if (idx < 0) return null;
+  return list[(idx + delta + list.length) % list.length];
+}
+
+function changeFrame(delta) {
+  if (!state.currentStory || state.mode !== 'read') return;
+  stopAutoPlay();
+  const story = state.currentStory;
+  const next = state.frameIdx + delta;
+  if (next >= 0 && next < story.frames.length) {
+    state.frameIdx = next;
+    renderReadMode();
+    return;
+  }
+  const target = getAdjacentPictureStory(delta > 0 ? 1 : -1);
+  if (target && target.id !== story.id) {
+    openStory(target.id);
+  }
+}
+
+function isFrameSwipeBlocked(target) {
+  return Boolean(target && target.closest
+    && target.closest('button, a, input, select, textarea, label, [role="button"], .hotspot, .hint-chip'));
+}
+
+function setupFrameSwipe() {
+  const surface = document.querySelector('.picture-stage-card');
+  if (!surface) return;
+  let drag = null;
+
+  surface.addEventListener('pointerdown', (e) => {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    if (isFrameSwipeBlocked(e.target)) return;
+    drag = { id: e.pointerId, x: e.clientX, y: e.clientY, t: Date.now(), axis: null };
+    try { surface.setPointerCapture(e.pointerId); } catch { /* ignore */ }
+  });
+
+  surface.addEventListener('pointermove', (e) => {
+    if (!drag || e.pointerId !== drag.id) return;
+    const dx = e.clientX - drag.x;
+    const dy = e.clientY - drag.y;
+    if (!drag.axis) {
+      if (Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy)) drag.axis = 'x';
+      else if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)) drag.axis = 'y';
+    }
+  });
+
+  const endDrag = (e) => {
+    if (!drag || e.pointerId !== drag.id) return;
+    const dx = e.clientX - drag.x;
+    const dy = e.clientY - drag.y;
+    const elapsed = Date.now() - drag.t;
+    const horizontal = drag.axis === 'x' || (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.2);
+    const threshold = Math.min(90, Math.max(42, surface.clientWidth * 0.14));
+    const isSwipe = horizontal && Math.abs(dx) >= threshold && elapsed < 900;
+    drag = null;
+    try { surface.releasePointerCapture(e.pointerId); } catch { /* ignore */ }
+    if (!isSwipe || !state.currentStory || state.mode !== 'read' || $('#storyView').hidden) return;
+    changeFrame(dx < 0 ? 1 : -1);
+  };
+
+  surface.addEventListener('pointerup', endDrag);
+  surface.addEventListener('pointercancel', (e) => {
+    if (drag && e.pointerId === drag.id) drag = null;
+  });
+}
+
+function handleFrameKeydown(e) {
+  if (!state.currentStory || state.mode !== 'read' || $('#storyView').hidden) return;
+  if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+  const target = e.target;
+  if (target && target.closest && target.closest('input, textarea, select, [contenteditable="true"]')) return;
+  e.preventDefault();
+  changeFrame(e.key === 'ArrowRight' ? 1 : -1);
+}
+
 function switchMode(mode) {
   stopAutoPlay();
   pictureAudio.stopRecorder();
@@ -301,7 +388,7 @@ function renderReadMode() {
   $('#readCaption').textContent = frame.caption;
   $('#captionBox').classList.toggle('hidden-text', state.hideCaption);
   $('#btnToggleCaption').setAttribute('aria-pressed', String(state.hideCaption));
-  $('#btnToggleCaption').textContent = state.hideCaption ? '👀 Hiện lại chữ' : '🙈 Ẩn chữ để bé tự kể';
+  $('#btnToggleCaption').textContent = state.hideCaption ? '👀 Hiện chữ' : '🙈 Ẩn chữ';
 
   $('#vocabRow').innerHTML = frame.vocab.map((w) => `<span class="vocab-tag"># ${w}</span>`).join('');
   $('#readPrompt').textContent = frame.prompt;
@@ -634,6 +721,9 @@ function bindEvents() {
     if (document.hidden) pauseAudioOnHide();
   });
   window.addEventListener('pagehide', pauseAudioOnHide);
+
+  setupFrameSwipe();
+  window.addEventListener('keydown', handleFrameKeydown);
 }
 
 // Khởi động

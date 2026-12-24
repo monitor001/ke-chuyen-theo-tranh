@@ -475,6 +475,18 @@ button {
   box-shadow: var(--shadow);
 }
 
+.picture-stage-card {
+  touch-action: pan-y;
+}
+
+.frame-swipe-hint {
+  margin: -4px 0 10px;
+  text-align: center;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
 .stage-bar {
   display: flex;
   flex-wrap: wrap;
@@ -567,6 +579,9 @@ button {
   overflow: hidden;
   border: 3px solid #fed7aa;
   background: #fef9c3;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: pan-y;
 }
 
 .frame-visual .svg-frame-box {
@@ -1101,5 +1116,150 @@ button {
   .frame-visual .caption-text {
     font-size: 0.94rem;
     line-height: 1.42;
+  }
+}
+
+/* =====================================================================
+   TỐI ƯU KHÔNG GIAN TRÌNH BÀY (2026)
+   - Thu gọn topbar / hero / bộ lọc (1 hàng cuộn ngang), lưới bộ tranh lên sớm.
+   - Chế độ xem tranh: gọn thanh công cụ, mở rộng vùng tranh, giữ đủ chức năng.
+   - .is-embedded (gắn sớm ở <head>): ẩn tên app/logo/hero lặp khi chạy trong hub.
+   - Giữ nguyên vuốt đổi tranh, bàn phím ←/→, hotspot/chips, thu âm, tốc độ đọc.
+   ===================================================================== */
+
+:where(button, [role="button"], .book-card):focus-visible {
+  outline: 3px solid #0ea5e9;
+  outline-offset: 2px;
+}
+
+/* Vùng chạm ≥ 44px cho mọi nút chính */
+.filter-btn, .btn-back, .tool-btn, .nav-btn, .mode-tab, .hint-chip, .pill-stat.music-btn {
+  min-height: 44px;
+}
+.tool-btn, .filter-btn, .btn-back, .nav-btn, .hint-chip, .mode-tab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Topbar gọn hơn */
+.topbar { padding: 8px 16px; gap: 8px; }
+.pill-stat { padding: 6px 12px; }
+.pill-stat.music-btn { padding: 6px 12px; }
+.brand-icon { width: 38px; height: 38px; font-size: 21px; }
+.brand-title { font-size: 1.12rem; }
+.brand-sub { font-size: 0.72rem; }
+
+/* Bộ lọc: một hàng cuộn ngang, không đẩy lưới xuống */
+.filter-bar {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  gap: 6px;
+  margin-bottom: 12px;
+  padding-bottom: 2px;
+  scrollbar-width: thin;
+  -webkit-overflow-scrolling: touch;
+}
+.filter-btn { flex: 0 0 auto; white-space: nowrap; padding: 8px 12px; font-size: 0.86rem; }
+
+/* 3 tab chế độ luôn nằm trên 1 hàng */
+.mode-tabs { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-bottom: 10px; }
+.mode-tab { padding: 8px 8px; font-size: 0.88rem; }
+
+/* Studio gọn hơn */
+.studio-top { gap: 8px; margin-bottom: 8px; }
+.studio-title { font-size: clamp(1.15rem, 2.4vw, 1.6rem); flex: 1 1 180px; min-width: 0; }
+.btn-back { padding: 8px 12px; font-size: 0.88rem; }
+
+.picture-stage-card, .order-card, .create-card { padding: 16px; }
+.stage-bar { gap: 8px; margin-bottom: 8px; }
+.stage-tools { gap: 6px; }
+.tool-btn { padding: 8px 12px; font-size: 0.84rem; }
+.frame-swipe-hint { margin: -2px 0 8px; font-size: 0.78rem; }
+.frame-visual { margin-bottom: 10px; }
+.hotspot-tip { padding: 6px 10px; font-size: 0.82rem; margin-bottom: 10px; }
+.prompt-card { padding: 10px 12px; margin-bottom: 12px; font-size: 0.9rem; }
+.vocab-row { margin-bottom: 8px; gap: 5px; }
+.vocab-tag { padding: 3px 8px; font-size: 0.76rem; }
+.frame-nav { gap: 8px; }
+.nav-btn { padding: 9px 14px; font-size: 0.88rem; }
+.speed-bar { margin-top: 10px; padding-top: 8px; gap: 6px; }
+
+/* Khi chạy trong iframe của hub: bỏ tên app/logo/hero lặp, giữ nhạc nền + tiến độ */
+.is-embedded .topbar .brand { display: none; }
+.is-embedded .topbar { padding: 4px 12px; justify-content: flex-end; }
+.is-embedded .topbar-stats { width: auto; margin-left: auto; }
+.is-embedded .hero { display: none; }
+.is-embedded .container { padding-top: 8px; }
+.is-embedded .studio-top { margin-top: 0; }
+
+/* Tablet: hero thành một thanh tiêu đề gọn, bỏ khối thống kê lặp */
+@media (max-width: 900px) {
+  .hero { grid-template-columns: 1fr; margin-bottom: 10px; }
+  .hero-summary { display: none; }
+  .hero-copy { padding: 12px 16px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+  .hero-copy h1 { font-size: 1.22rem; margin: 0; }
+  .hero-tag { margin: 0; padding: 4px 10px; font-size: 0.76rem; }
+  .hero-desc, .hero-features { display: none; }
+}
+
+/* Điện thoại: nội dung chính lên sớm, truyện 2 cột gọn */
+@media (max-width: 640px) {
+  .topbar { padding: 4px 8px; }
+  .topbar .brand { display: none; }
+  .topbar-stats { width: 100%; justify-content: flex-end; gap: 6px; }
+  .pill-stat { padding: 4px 9px; font-size: 0.8rem; }
+  .container { padding: 8px 8px 56px; }
+  .hero { margin-bottom: 8px; }
+  .hero-copy { padding: 8px 12px; gap: 4px 8px; }
+  .hero-copy h1 { font-size: 1.04rem; }
+  .hero-tag { display: none; }
+  .filter-bar { margin-bottom: 10px; }
+  .filter-btn { padding: 7px 10px; font-size: 0.82rem; }
+  .book-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .book-thumb { height: auto; aspect-ratio: 7 / 4; }
+  .book-body { padding: 8px 9px 9px; gap: 4px; }
+  .book-title { font-size: 0.98rem; }
+  .book-desc { display: none; }
+  .book-meta { padding-top: 4px; border-top: 0; font-size: 0.7rem; }
+  .book-badges { top: 6px; left: 6px; right: 6px; }
+  .b-pill { padding: 2px 6px; font-size: 0.64rem; }
+
+  .studio-view { padding: 6px 6px 56px; max-width: none; }
+  .studio-top { flex-wrap: nowrap; gap: 6px; margin-bottom: 6px; }
+  .story-age-badge { display: none; }
+  .studio-title { font-size: 1.08rem; flex: 1; }
+  .btn-back { padding: 7px 10px; font-size: 0.82rem; }
+  .mode-tabs { gap: 4px; margin-bottom: 8px; }
+  .mode-tab { padding: 6px 4px; font-size: 0.78rem; }
+  .picture-stage-card, .order-card, .create-card { padding: 8px; border-radius: 18px; }
+
+  .stage-bar { flex-wrap: nowrap; gap: 4px; margin-bottom: 6px; }
+  .frame-badge { padding: 4px 8px; font-size: 0.74rem; flex: 0 0 auto; }
+  .stage-tools { flex: 1 1 auto; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; width: auto; }
+  .stage-tools .tool-btn { padding: 4px 2px; font-size: 0.76rem; white-space: nowrap; min-width: 0; }
+  .frame-swipe-hint { font-size: 0.74rem; margin: 0 0 6px; }
+  .frame-visual { margin-bottom: 8px; border-width: 2px; border-radius: 14px; }
+  .hotspot-tip { font-size: 0.78rem; padding: 5px 8px; margin-bottom: 8px; }
+  .hotspot-chips { gap: 6px; margin: -2px 0 8px; }
+  .hint-chip { padding: 8px 10px; font-size: 0.8rem; }
+  .vocab-row { margin-bottom: 6px; }
+  .vocab-tag { font-size: 0.72rem; padding: 2px 7px; }
+  .prompt-card { padding: 8px 10px; font-size: 0.86rem; margin-bottom: 8px; }
+  .frame-nav { gap: 6px; }
+  .nav-btn { padding: 8px 10px; font-size: 0.82rem; }
+  .thumb-strip { gap: 5px; }
+  .speed-bar { margin-top: 8px; padding-top: 6px; }
+  .speed-label { display: none; }
+  .speed-chip { padding: 6px 10px; font-size: 0.78rem; }
+  .order-head, .create-head { margin-bottom: 10px; gap: 8px; }
+  .order-head p, .create-head p { font-size: 0.84rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .blob { display: none; }
+  .svg-frame-box svg, .svg-frame-box img, .frame-visual .svg-frame-box svg, .frame-visual .svg-frame-box img {
+    animation: none !important;
+    transition: none !important;
   }
 }

@@ -9,7 +9,8 @@
   <meta name="theme-color" content="#f97316" />
   <link rel="icon" type="image/svg+xml" href="./icon.svg" />
   <link rel="manifest" href="./manifest.webmanifest" />
-  <link rel="stylesheet" href="./styles.css?v=4" />
+  <script id="is-embedded-detect">(function(){try{if(window.self!==window.top){document.documentElement.classList.add('is-embedded');}}catch(e){document.documentElement.classList.add('is-embedded');}})();</script>
+  <link rel="stylesheet" href="./styles.css?v=6" />
 </head>
 <body>
   <!-- Nền bầu trời tươi sáng -->
@@ -102,14 +103,14 @@
 
     <!-- Thanh chuyển 3 chế độ -->
     <div class="mode-tabs" role="tablist" aria-label="Chọn chế độ kể chuyện">
-      <button class="mode-tab active" data-mode="read" role="tab" aria-selected="true" type="button">
-        📖 Xem tranh &amp; Nghe kể
+      <button class="mode-tab active" data-mode="read" role="tab" aria-selected="true" type="button" title="Xem tranh và nghe kể">
+        📖 Xem tranh
       </button>
-      <button class="mode-tab" data-mode="order" role="tab" aria-selected="false" type="button">
-        🧩 Xếp tranh đúng thứ tự
+      <button class="mode-tab" data-mode="order" role="tab" aria-selected="false" type="button" title="Xếp tranh đúng thứ tự">
+        🧩 Xếp tranh
       </button>
-      <button class="mode-tab" data-mode="create" role="tab" aria-selected="false" type="button">
-        🎙️ Bé tự kể &amp; Sáng tạo
+      <button class="mode-tab" data-mode="create" role="tab" aria-selected="false" type="button" title="Bé tự kể và sáng tạo">
+        🎙️ Bé tự kể
       </button>
     </div>
 
@@ -119,17 +120,19 @@
         <div class="stage-bar">
           <span class="frame-badge" id="frameCounter">Tranh 1 / 4</span>
           <div class="stage-tools">
-            <button class="tool-btn" id="btnToggleCaption" type="button" aria-pressed="false">
-              🙈 Ẩn chữ để bé tự kể
+            <button class="tool-btn" id="btnToggleCaption" type="button" aria-pressed="false" title="Ẩn chữ để bé tự kể">
+              🙈 Ẩn chữ
             </button>
-            <button class="tool-btn primary" id="btnSpeakFrame" type="button">
-              🔊 Nghe kể tranh này
+            <button class="tool-btn primary" id="btnSpeakFrame" type="button" title="Nghe kể tranh này">
+              🔊 Nghe kể
             </button>
-            <button class="tool-btn autoplay" id="btnAutoStory" type="button" aria-pressed="false">
-              ▶️ Tự kể cả bộ tranh
+            <button class="tool-btn autoplay" id="btnAutoStory" type="button" aria-pressed="false" title="Tự kể cả bộ tranh">
+              ▶️ Tự kể
             </button>
           </div>
         </div>
+
+        <p class="frame-swipe-hint">👈 Vuốt ngang để đổi tranh / bộ truyện 👉</p>
 
         <!-- Khung tranh minh họa (ảnh AI, dự phòng SVG) + lời kể phủ lên ảnh -->
         <div class="frame-visual">
@@ -200,6 +203,6 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-  <script type="module" src="./src/app.js?v=3"></script>
+  <script type="module" src="./src/app.js?v=5"></script>
 </body>
 </html>
