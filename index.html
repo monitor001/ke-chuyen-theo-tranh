@@ -11,7 +11,7 @@
   <link rel="manifest" href="./manifest.webmanifest" />
   <script id="is-embedded-detect">(function(){try{if(window.self!==window.top){document.documentElement.classList.add('is-embedded');}}catch(e){document.documentElement.classList.add('is-embedded');}})();</script>
   <link rel="stylesheet" href="./styles.css?v=7" />
-  <link rel="stylesheet" href="./print-book.css?v=5" />
+  <link rel="stylesheet" href="./print-book.css?v=6" />
 </head>
 <body>
   <!-- Nền bầu trời tươi sáng -->
@@ -217,7 +217,8 @@
         <label class="pb-mode">
           <span>Kiểu in</span>
           <select id="printMode" class="pb-mode-select" aria-label="Kiểu in">
-            <option value="sheet" selected>1 tờ A4 — cả truyện tranh (chữ trên tranh)</option>
+            <option value="sheet" selected>1 tờ A4 ngang — cả truyện tranh (chữ trên tranh)</option>
+            <option value="sheet-portrait">1 tờ A4 đứng — cả truyện tranh (1 cột × 2 hàng)</option>
             <option value="spread">2 trang A5/tờ — 1 tờ A4 ngang, cắt đôi</option>
             <option value="booklet">Gấp A4 thành sách A5 (booklet)</option>
           </select>
@@ -235,6 +236,6 @@
     </div>
   </div>
 
-  <script type="module" src="./src/app.js?v=10"></script>
+  <script type="module" src="./src/app.js?v=11"></script>
 </body>
 </html>

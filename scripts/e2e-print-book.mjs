@@ -160,6 +160,31 @@ async function testPictureApp(port) {
     assert(sheetInfo.mediaBoxes.every((b) => /^0 0 841\.\d+ 594\.\d+$/.test(b)), 'comic sheet PDF A4 landscape');
     console.log('comic sheet pdf:', sheetInfo.pages, 'page |', [...new Set(sheetInfo.mediaBoxes)].join(' | '));
 
+    // Tùy chọn A4 đứng: 1 cột × 2 hàng (2 khung/tờ). Truyện 6 khung -> 3 tờ A4 đứng.
+    await evaluate("(() => { const s = document.querySelector('#printMode'); s.value = 'sheet-portrait'; s.dispatchEvent(new Event('change', { bubbles: true })); return true; })()");
+    await waitFor("document.body.classList.contains('print-comic-portrait') && document.querySelectorAll('#printSheets .pb-sheet--comic').length === 3");
+    const portrait = await evaluate(`(() => {
+      const sheets = [...document.querySelectorAll('#printSheets .pb-sheet--comic')];
+      const ratio = sheets.length ? +(sheets[0].getBoundingClientRect().width / sheets[0].getBoundingClientRect().height).toFixed(3) : null;
+      const cols = sheets.map(s => getComputedStyle(s).gridTemplateColumns.split(' ').length);
+      const rows = sheets.map(s => getComputedStyle(s).gridTemplateRows.split(' ').length);
+      const real = [...document.querySelectorAll('#printSheets .pb-panel')].filter(p => !p.classList.contains('pb-panel--blank')).length;
+      return { sheets: sheets.length, ratio, cols, rows, real, info: document.querySelector('#printInfo').textContent, hint: document.querySelector('#printHint').textContent };
+    })()`);
+    console.log('portrait sheet (picture):', JSON.stringify(portrait));
+    assert(portrait.sheets === 3, `portrait sheets: ${portrait.sheets} (6 khung / 2 khung moi to)`);
+    assert(portrait.ratio > 0.7 && portrait.ratio < 0.72, `A4 portrait ratio: ${portrait.ratio}`);
+    assert(portrait.cols.every(c => c === 1), `portrait cols 1: ${portrait.cols}`);
+    assert(portrait.rows.every(r => r === 2), `portrait rows 2: ${portrait.rows}`);
+    assert(portrait.real === 6, `portrait real panels: ${portrait.real}`);
+    assert(portrait.info.includes('A4 đứng') && portrait.info.includes('1 cột × 2 hàng'), `portrait info: ${portrait.info}`);
+    assert(portrait.hint.includes('Portrait'), `portrait hint: ${portrait.hint}`);
+    const portraitPdf = await send('Page.printToPDF', { printBackground: false, preferCSSPageSize: true });
+    const portraitInfo = pdfInfo(Buffer.from(portraitPdf.result.data, 'base64'));
+    assert(portraitInfo.pages === 3, `portrait PDF pages ${portraitInfo.pages} !== 3`);
+    assert(portraitInfo.mediaBoxes.every((b) => /^0 0 594\.\d+ 841\.\d+$/.test(b)), `portrait PDF A4 portrait: ${portraitInfo.mediaBoxes.join(' | ')}`);
+    console.log('portrait pdf:', portraitInfo.pages, 'pages |', [...new Set(portraitInfo.mediaBoxes)].join(' | '));
+
     // Chuyển sang chế độ 2 trang A5/tờ để kiểm tra các bố cục A5 bên dưới
     await evaluate("(() => { const s = document.querySelector('#printMode'); s.value = 'spread'; s.dispatchEvent(new Event('change', { bubbles: true })); return true; })()");
     await waitFor("!document.body.classList.contains('print-comic') && document.querySelectorAll('#printSheets .pb-page').length === 6");
@@ -399,24 +424,49 @@ async function testBedtimeApp(port) {
     })()`);
     console.log('comic sheet (bedtime):', JSON.stringify(comicBed));
     assert(comicBed.mode === 'sheet', `bedtime default mode sheet: ${comicBed.mode}`);
-    assert(comicBed.sheets === 2, `bedtime comic sheet count: ${comicBed.sheets} (7 khung / 6 khung moi to)`);
-    assert(comicBed.realPanels === 7, `bedtime comic real panels: ${comicBed.realPanels}`);
-    assert(comicBed.blanks === 5, `bedtime comic blanks: ${comicBed.blanks} (to 2 co 1 khung thuc + 5 o trong)`);
+    assert(comicBed.sheets === 1, `bedtime comic sheet count: ${comicBed.sheets} (bo trang ket dung rieng -> 6 khung = 1 to)`);
+    assert(comicBed.realPanels === 6, `bedtime comic real panels: ${comicBed.realPanels}`);
+    assert(comicBed.blanks === 0, `bedtime comic blanks: ${comicBed.blanks}`);
     assert(comicBed.gridCols.every(c => c === 2), `bedtime comic cols max 2: ${comicBed.gridCols}`);
     assert(comicBed.gridRows.every(r => r === 3), `bedtime comic rows max 3: ${comicBed.gridRows}`);
     assert(comicBed.sheetRatio > 1.38 && comicBed.sheetRatio < 1.45, `bedtime comic A4 landscape: ${comicBed.sheetRatio}`);
     assert(comicBed.captionOverArt, 'bedtime comic: caption over art');
     assert(comicBed.textColor === 'rgb(58, 42, 30)', `bedtime comic text brown: ${comicBed.textColor}`);
     assert(comicBed.textShadow, 'bedtime comic halo shadow');
-    assert(comicBed.info.includes('2 tờ A4') && comicBed.info.includes('2 cột × 3 hàng') && comicBed.info.includes('chữ in trên tranh'), `bedtime sheet info: ${comicBed.info}`);
+    assert(comicBed.info.includes('1 tờ A4') && comicBed.info.includes('2 cột × 3 hàng') && comicBed.info.includes('chữ in trên tranh'), `bedtime sheet info: ${comicBed.info}`);
     const comicBedPdf = await send('Page.printToPDF', { printBackground: false, preferCSSPageSize: true });
     const comicBedInfo = pdfInfo(Buffer.from(comicBedPdf.result.data, 'base64'));
-    assert(comicBedInfo.pages === 2, `bedtime comic sheet PDF pages ${comicBedInfo.pages} !== 2`);
-    console.log('bedtime comic sheet pdf:', comicBedInfo.pages, 'pages');
+    assert(comicBedInfo.pages === 1, `bedtime comic sheet PDF pages ${comicBedInfo.pages} !== 1`);
+    console.log('bedtime comic sheet pdf:', comicBedInfo.pages, 'page');
+
+    // Tùy chọn A4 đứng: 1 cột × 2 hàng (2 khung/tờ). Truyện 6 khung (bỏ trang kết lẻ) -> 3 tờ A4 đứng.
+    await evaluate("(() => { const s = document.querySelector('#printMode'); s.value = 'sheet-portrait'; s.dispatchEvent(new Event('change', { bubbles: true })); return true; })()");
+    await waitFor("document.body.classList.contains('print-comic-portrait') && document.querySelectorAll('#printSheets .pb-sheet--comic').length === 3");
+    const portrait = await evaluate(`(() => {
+      const sheets = [...document.querySelectorAll('#printSheets .pb-sheet--comic')];
+      const ratio = sheets.length ? +(sheets[0].getBoundingClientRect().width / sheets[0].getBoundingClientRect().height).toFixed(3) : null;
+      const cols = sheets.map(s => getComputedStyle(s).gridTemplateColumns.split(' ').length);
+      const rows = sheets.map(s => getComputedStyle(s).gridTemplateRows.split(' ').length);
+      const real = [...document.querySelectorAll('#printSheets .pb-panel')].filter(p => !p.classList.contains('pb-panel--blank')).length;
+      return { sheets: sheets.length, ratio, cols, rows, real, info: document.querySelector('#printInfo').textContent, hint: document.querySelector('#printHint').textContent };
+    })()`);
+    console.log('portrait sheet (bedtime):', JSON.stringify(portrait));
+    assert(portrait.sheets === 3, `portrait sheets: ${portrait.sheets} (6 khung / 2 khung moi to)`);
+    assert(portrait.ratio > 0.7 && portrait.ratio < 0.72, `A4 portrait ratio: ${portrait.ratio}`);
+    assert(portrait.cols.every(c => c === 1), `portrait cols 1: ${portrait.cols}`);
+    assert(portrait.rows.every(r => r === 2), `portrait rows 2: ${portrait.rows}`);
+    assert(portrait.real === 6, `portrait real panels: ${portrait.real}`);
+    assert(portrait.info.includes('A4 đứng') && portrait.info.includes('1 cột × 2 hàng'), `portrait info: ${portrait.info}`);
+    assert(portrait.hint.includes('Portrait'), `portrait hint: ${portrait.hint}`);
+    const portraitPdf = await send('Page.printToPDF', { printBackground: false, preferCSSPageSize: true });
+    const portraitInfo = pdfInfo(Buffer.from(portraitPdf.result.data, 'base64'));
+    assert(portraitInfo.pages === 3, `portrait PDF pages ${portraitInfo.pages} !== 3`);
+    assert(portraitInfo.mediaBoxes.every((b) => /^0 0 594\.\d+ 841\.\d+$/.test(b)), `portrait PDF A4 portrait: ${portraitInfo.mediaBoxes.join(' | ')}`);
+    console.log('portrait pdf:', portraitInfo.pages, 'pages |', [...new Set(portraitInfo.mediaBoxes)].join(' | '));
 
     // Chuyển sang spread để kiểm tra bố cục A5 bên dưới
     await evaluate("(() => { const s = document.querySelector('#printMode'); s.value = 'spread'; s.dispatchEvent(new Event('change', { bubbles: true })); return true; })()");
-    await waitFor("!document.body.classList.contains('print-comic') && document.querySelectorAll('#printSheets .pb-page').length === 8");
+    await waitFor("!document.body.classList.contains('print-comic') && document.querySelectorAll('#printSheets .pb-page').length === 6");
 
     const counts = await evaluate(`(() => {
       const sheets = document.querySelectorAll('#printSheets .pb-sheet').length;
@@ -426,9 +476,9 @@ async function testBedtimeApp(port) {
       return { sheets, pages, nums, blanks };
     })()`);
     console.log('preview:', JSON.stringify(counts));
-    assert(counts.sheets === 4, `spread sheets ${counts.sheets} !== 4`);
-    assert(counts.pages === 8, `spread pages ${counts.pages} !== 8 (7 + 1 trang trắng)`);
-    assert(counts.blanks === 1, `spread blanks ${counts.blanks} !== 1`);
+    assert(counts.sheets === 3, `spread sheets ${counts.sheets} !== 3 (bo trang ket dung rieng)`);
+    assert(counts.pages === 6, `spread pages ${counts.pages} !== 6 (6 = bia + 5 trang)`);
+    assert(counts.blanks === 0, `spread blanks ${counts.blanks} !== 0`);
     assert(counts.nums.length === 5, `numbered pages ${counts.nums.length} !== 5`);
     assert(counts.nums[0] === 'Trang 1/5' && counts.nums[4] === 'Trang 5/5', `page labels: ${counts.nums.join(',')}`);
     assert(await evaluate("document.querySelector('#printInfo').textContent.includes('2 trang A5/tờ')"), 'printInfo spread');
@@ -481,14 +531,14 @@ async function testBedtimeApp(port) {
     console.log('images:', imgCount);
     assert(imgCount >= 6, `images ${imgCount} < 6 (bìa + 5 trang)`);
 
-    // PDF A4 ngang 4 trang
+    // PDF A4 ngang 3 trang (6 trang A5: bìa + 5 trang)
     const pdf = await send('Page.printToPDF', { printBackground: true, preferCSSPageSize: true });
     const info = pdfInfo(Buffer.from(pdf.result.data, 'base64'));
-    assert(info.pages === 4, `PDF pages ${info.pages} !== 4`);
+    assert(info.pages === 3, `PDF pages ${info.pages} !== 3`);
     assert(info.mediaBoxes.every((b) => /^0 0 841\.\d+ 594\.\d+$/.test(b)), `PDF A4 landscape: ${info.mediaBoxes.join(' | ')}`);
     console.log('pdf:', info.pages, 'pages |', [...new Set(info.mediaBoxes)].join(' | '));
 
-    // Booklet: 7 + 1 trang trắng bù = 8 -> 2 tờ = 4 mặt in (đủ 4 trang trắng bù? 7 -> pad 1)
+    // Booklet: 7 trang (bìa + 5 trang + trang kết; trang kết luôn cặp với trang khác) + 1 trang trắng bù = 8 -> 2 tờ = 4 mặt in
     await evaluate("(() => { const s = document.querySelector('#printMode'); s.value = 'booklet'; s.dispatchEvent(new Event('change', { bubbles: true })); return true; })()");
     await waitFor("document.querySelectorAll('#printSheets .pb-sheet').length === 4 && document.querySelectorAll('.pb-sheet-badges').length === 4");
     const booklet = await evaluate(`(() => {
@@ -506,9 +556,9 @@ async function testBedtimeApp(port) {
     assert(bInfo.pages === 4, `booklet PDF pages ${bInfo.pages} !== 4`);
     console.log('booklet pdf:', bInfo.pages, 'pages');
 
-    // Chế độ "2 trang A5/tờ": 2 trang A5 cạnh nhau trên tờ A4 NGANG rồi cắt đôi (7 trang -> 4 tờ A4, 1 trang trắng bù)
+    // Chế độ "2 trang A5/tờ": 2 trang A5 cạnh nhau trên tờ A4 NGANG rồi cắt đôi (6 trang -> 3 tờ A4)
     await evaluate("(() => { const s = document.querySelector('#printMode'); s.value = 'spread'; s.dispatchEvent(new Event('change', { bubbles: true })); return true; })()");
-    await waitFor("!document.body.classList.contains('print-booklet') && document.querySelectorAll('#printSheets .pb-sheet').length === 4");
+    await waitFor("!document.body.classList.contains('print-booklet') && document.querySelectorAll('#printSheets .pb-sheet').length === 3");
     const spread = await evaluate(`(() => {
       const sheets = document.querySelectorAll('#printSheets .pb-sheet').length;
       const pagesPerSheet = [...document.querySelectorAll('#printSheets .pb-sheet')].map(s => s.querySelectorAll('.pb-page').length);
@@ -520,14 +570,14 @@ async function testBedtimeApp(port) {
       return { sheets, pagesPerSheet, boxes, option, info: document.querySelector('#printInfo').textContent };
     })()`);
     console.log('spread 2-up:', JSON.stringify(spread));
-    assert(spread.sheets === 4, `spread A4 sheets ${spread.sheets} !== 4`);
+    assert(spread.sheets === 3, `spread A4 sheets ${spread.sheets} !== 3`);
     assert(spread.pagesPerSheet.every((n) => n === 2), 'spread: 2 A5 pages per A4 sheet');
     assert(spread.boxes.every((r) => Math.abs(r - 297 / 210) < 0.02), `spread sheet A4 landscape: ${spread.boxes.join(',')}`);
     assert(spread.info.includes('2 trang A5/tờ') && spread.info.includes('tờ A4'), `spread info: ${spread.info}`);
     assert(spread.option.includes('A4 ngang') && spread.option.includes('cắt đôi'), `spread option: ${spread.option}`);
     const spreadPdf = await send('Page.printToPDF', { printBackground: false, preferCSSPageSize: true });
     const spreadInfo = pdfInfo(Buffer.from(spreadPdf.result.data, 'base64'));
-    assert(spreadInfo.pages === 4, `spread PDF pages ${spreadInfo.pages} !== 4`);
+    assert(spreadInfo.pages === 3, `spread PDF pages ${spreadInfo.pages} !== 3`);
     assert(spreadInfo.mediaBoxes.every((b) => /^0 0 841\.\d+ 594\.\d+$/.test(b)), `spread PDF A4 landscape ${spreadInfo.mediaBoxes.join(' | ')}`);
     console.log('spread pdf:', spreadInfo.pages, 'pages |', [...new Set(spreadInfo.mediaBoxes)].join(' | '));
 
