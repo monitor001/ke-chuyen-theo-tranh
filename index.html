@@ -10,7 +10,8 @@
   <link rel="icon" type="image/svg+xml" href="./icon.svg" />
   <link rel="manifest" href="./manifest.webmanifest" />
   <script id="is-embedded-detect">(function(){try{if(window.self!==window.top){document.documentElement.classList.add('is-embedded');}}catch(e){document.documentElement.classList.add('is-embedded');}})();</script>
-  <link rel="stylesheet" href="./styles.css?v=6" />
+  <link rel="stylesheet" href="./styles.css?v=7" />
+  <link rel="stylesheet" href="./print-book.css?v=1" />
 </head>
 <body>
   <!-- Nền bầu trời tươi sáng -->
@@ -34,6 +35,10 @@
       <button class="pill-stat music-btn" id="btnBgMusic" type="button" aria-pressed="false" title="Bật/tắt nhạc nền dịu nhẹ">
         <span aria-hidden="true">🎵</span>
         <span id="bgMusicLabel">Nhạc nền</span>
+      </button>
+      <button class="pill-stat print-top-btn" id="btnPrintStory" type="button" hidden title="In bộ tranh ra giấy khổ A4/A5 để bố mẹ đọc cùng bé (Ctrl+P)">
+        <span aria-hidden="true">🖨️</span>
+        <span>In</span>
       </button>
       <div class="pill-stat" title="Số bộ tranh bé đã hoàn thành">
         <span aria-hidden="true">🏆</span>
@@ -99,6 +104,7 @@
       <button class="btn-back" id="btnBackHome" type="button">← Thư viện tranh</button>
       <h2 class="studio-title" id="storyTitle">Tên bộ tranh</h2>
       <span class="story-age-badge" id="storyAge">3–7 tuổi</span>
+      <button class="btn-print-story" id="btnPrintStoryView" type="button" title="In bộ tranh ra giấy khổ A4/A5 để bố mẹ đọc cùng bé (Ctrl+P)">🖨️ In truyện</button>
     </div>
 
     <!-- Thanh chuyển 3 chế độ -->
@@ -203,6 +209,32 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-  <script type="module" src="./src/app.js?v=5"></script>
+  <!-- Bản in A4/A5 để bố mẹ in ra giấy đọc cùng bé -->
+  <div class="pb-root" id="printRoot" aria-hidden="true">
+    <div class="pb-toolbar">
+      <div class="pb-heading">
+        <strong>🖨️ Bản in cho bố mẹ</strong>
+        <label class="pb-mode">
+          <span>Kiểu in</span>
+          <select id="printMode" class="pb-mode-select" aria-label="Kiểu in">
+            <option value="spread" selected>2 trang A5/tờ (cắt đôi A4)</option>
+            <option value="a5">1 trang A5/tờ (in thẳng khổ A5)</option>
+            <option value="booklet">Gấp A4 thành sách A5 (booklet)</option>
+          </select>
+        </label>
+        <span class="pb-info" id="printInfo"></span>
+        <span class="pb-hint" id="printHint"></span>
+      </div>
+      <div class="pb-actions">
+        <button class="pb-btn pb-btn-primary" id="btnPrintNow" type="button">🖨️ In ngay</button>
+        <button class="pb-btn" id="btnPrintClose" type="button">Đóng</button>
+      </div>
+    </div>
+    <div class="pb-scroll">
+      <div class="pb-sheets" id="printSheets"></div>
+    </div>
+  </div>
+
+  <script type="module" src="./src/app.js?v=6"></script>
 </body>
 </html>

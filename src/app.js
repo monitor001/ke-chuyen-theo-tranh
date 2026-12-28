@@ -3,6 +3,7 @@ import { renderPictureFrame } from './illustrations.js?v=4';
 import { GENERATED_PICTURE_IMAGE_KEYS } from './generated-picture-images.js';
 import { pictureAudio } from './audio.js?v=3';
 import { HOTSPOT_AUDIO_KEYS } from './hotspot-audio.js?v=3';
+import { createPrintBook } from './print-book.js?v=1';
 
 const STORAGE_KEY = 'ke-chuyen-theo-tranh-v1';
 
@@ -90,6 +91,105 @@ function renderPictureArt(storyId, frameIdx) {
   }
   return renderPictureFrame(storyId, frameIdx);
 }
+
+/* ============ IN SÁCH CHO BỐ MẸ ============ */
+// In ra giấy khổ A4/A5 (Ctrl+P hoặc nút In) để bố mẹ cùng bé đọc, không cần màn hình.
+const printStoryAdapter = {
+  pageCount(story) {
+    return story.frames.length;
+  },
+  title(story) {
+    return story.title;
+  },
+  cover(story) {
+    return {
+      kicker: 'KỂ CHUYỆN THEO TRANH',
+      subtitle: story.description,
+      meta: `${story.themeLabel} · ${story.age}`,
+      art: pictureArtForPrint(story.id, 0),
+      hint: 'Bố mẹ đọc cùng bé: xem tranh, bé kể lại theo trí nhớ rồi đọc lời kể bên dưới.',
+    };
+  },
+  pageImage(story, i) {
+    return pictureArtForPrint(story.id, i);
+  },
+  pageText(story, i) {
+    // Nếu bé đã viết lời kể riêng trong chế độ "Bé tự kể", in lời kể của bé thay lời mẫu.
+    const custom = state.progress.customCaptions[story.id] && state.progress.customCaptions[story.id][i];
+    return (custom && custom.trim()) ? custom.trim() : story.frames[i].caption;
+  },
+  pageExtra(story, i) {
+    const frame = story.frames[i];
+    return {
+      prompt: frame.prompt,
+      vocab: frame.vocab,
+    };
+  },
+  closing(story) {
+    return {
+      heading: '💛 Cùng bé kể lại',
+      prompt: `Bé hãy kể lại toàn bộ câu chuyện "${story.title}" bằng lời của mình nhé!`,
+      footer: 'Chúc bố mẹ và bé có giờ đọc sách thật vui!',
+    };
+  },
+};
+
+function pictureArtForPrint(storyId, frameIdx) {
+  if (GENERATED_PICTURE_IMAGE_KEYS.has(`${storyId}:${frameIdx}`)) {
+    const story = storyById(storyId);
+    const alt = story ? `${story.title} - tranh ${frameIdx + 1}` : `Tranh ${frameIdx + 1}`;
+    return { kind: 'img', src: `./assets/images/${storyId}-f${frameIdx}.jpg`, alt };
+  }
+  return { kind: 'svg', markup: renderPictureFrame(storyId, frameIdx) };
+}
+
+const printBook = createPrintBook({
+  appName: 'Kể Chuyện Theo Tranh',
+  appIcon: '🖼️',
+  storyAdapter: printStoryAdapter,
+  printRoot: $('#printRoot'),
+  sheetsEl: $('#printSheets'),
+  infoEl: $('#printInfo'),
+  hintEl: $('#printHint'),
+  modeEl: $('#printMode'),
+  defaultMode: 'spread',
+  variant: 'picture',
+  onBeforeOpen() {
+    // In là thao tác chủ động: dừng audio/ghi âm để không lẫn tiếng.
+    stopAutoPlay();
+    pictureAudio.stopRecorder();
+    state.recordingKey = null;
+    if (pictureAudio.bgMusicOn) {
+      pictureAudio.stopBgMusic();
+      const btn = $('#btnBgMusic');
+      if (btn) {
+        btn.setAttribute('aria-pressed', 'false');
+        $('#bgMusicLabel').textContent = 'Nhạc nền';
+      }
+    }
+  },
+  onClose() {
+    if (state.currentStory) {
+      const btn = $('#btnPrintStoryView') || $('#btnPrintStory');
+      if (btn && !btn.hidden) btn.focus();
+    }
+  },
+});
+const btnPrintTop = $('#btnPrintStory');
+if (btnPrintTop) btnPrintTop.addEventListener('click', () => {
+  if (state.currentStory) printBook.open(state.currentStory);
+});
+const btnPrintStoryView = $('#btnPrintStoryView');
+if (btnPrintStoryView) btnPrintStoryView.addEventListener('click', () => {
+  if (state.currentStory) printBook.open(state.currentStory);
+});
+printBook.attachShortcut({
+  getStory: () => $('#storyView') && !$('#storyView').hidden ? state.currentStory : null,
+  onNoStory: () => {
+    if (state.currentStory) printBook.open(state.currentStory);
+    else showToast('Mở một bộ tranh rồi nhấn Ctrl+P (hoặc nút In) để in cho bố mẹ đọc cùng bé nhé!');
+  },
+});
 
 function playHotspotHint(hint) {
   if (!hint) return;
@@ -227,6 +327,7 @@ function openStory(storyId) {
   $('#storyView').hidden = false;
   $('#storyTitle').textContent = `${story.emoji} ${story.title}`;
   $('#storyAge').textContent = story.age;
+  if (btnPrintTop) btnPrintTop.hidden = false;
 
   switchMode('read');
   window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -238,6 +339,7 @@ function closeStory() {
   state.recordingKey = null;
   if (!state.currentStory) return;
   state.currentStory = null;
+  if (btnPrintTop) btnPrintTop.hidden = true;
   $('#storyView').hidden = true;
   $('#libraryView').hidden = false;
   updateStatsUI();
