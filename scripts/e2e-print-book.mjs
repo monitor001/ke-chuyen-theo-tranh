@@ -116,6 +116,9 @@ async function testPictureApp(port) {
       const sheets = document.querySelectorAll('#printSheets .pb-sheet--comic').length;
       const panels = document.querySelectorAll('#printSheets .pb-panel').length;
       const panelKinds = [...document.querySelectorAll('#printSheets .pb-panel')].map(p => p.className);
+      const blanks = document.querySelectorAll('#printSheets .pb-panel--blank').length;
+      const gridCols = getComputedStyle(document.querySelector('#printSheets .pb-sheet--comic')).gridTemplateColumns.split(' ').length;
+      const gridRows = getComputedStyle(document.querySelector('#printSheets .pb-sheet--comic')).gridTemplateRows.split(' ').length;
       const firstArt = document.querySelector('#printSheets .pb-panel--content .pb-panel-art');
       const firstCap = document.querySelector('#printSheets .pb-panel--content .pb-panel-cap');
       const firstText = document.querySelector('#printSheets .pb-panel--content .pb-panel-text');
@@ -125,7 +128,7 @@ async function testPictureApp(port) {
       const sheetRatio = sheets ? +(document.querySelector('#printSheets .pb-sheet').getBoundingClientRect().width / document.querySelector('#printSheets .pb-sheet').getBoundingClientRect().height).toFixed(3) : null;
       const panelBox = document.querySelector('#printSheets .pb-panel').getBoundingClientRect();
       return {
-        sheets, panels, panelKinds, sheetRatio,
+        sheets, panels, blanks, gridCols, gridRows, panelKinds, sheetRatio,
         panelRatio: +(panelBox.width / panelBox.height).toFixed(2),
         captionOverArt: ar && cr ? (cr.top >= ar.top && cr.bottom <= ar.bottom + 1) : false,
         textInsidePanel: cr && panelBox ? (cr.top >= Math.min(panelBox.top, cr.top)) : true,
@@ -141,12 +144,15 @@ async function testPictureApp(port) {
     assert(sheet.mode === 'sheet', `default print mode should be sheet: ${sheet.mode}`);
     assert(sheet.sheets === 1, `comic sheet: 1 A4 sheet, got ${sheet.sheets}`);
     assert(sheet.panels === 6, `comic sheet: 6 panels (bìa+4+cuối), got ${sheet.panels}`);
+    assert(sheet.blanks === 0, `comic sheet blanks: ${sheet.blanks}`);
+    assert(sheet.gridCols === 2, `comic sheet cols 2: ${sheet.gridCols}`);
+    assert(sheet.gridRows === 3, `comic sheet rows 3: ${sheet.gridRows}`);
     assert(sheet.sheetRatio > 1.38 && sheet.sheetRatio < 1.45, `comic sheet A4 landscape: ${sheet.sheetRatio}`);
     assert(sheet.panelRatio > 1.5 && sheet.panelRatio < 2.5, `comic panel ratio: ${sheet.panelRatio}`);
     assert(sheet.captionOverArt, 'comic: caption overlaid on art');
     assert(sheet.textColor === 'rgb(58, 42, 30)', `comic text brown ink: ${sheet.textColor}`);
     assert(sheet.textShadow, 'comic text has halo shadow');
-    assert(sheet.info.includes('1 tờ A4') && sheet.info.includes('chữ in trên tranh'), `sheet info: ${sheet.info}`);
+    assert(sheet.info.includes('1 tờ A4') && sheet.info.includes('2 cột × 3 hàng') && sheet.info.includes('chữ in trên tranh'), `sheet info: ${sheet.info}`);
     assert(sheet.hint.includes('Landscape'), `sheet hint: ${sheet.hint}`);
     const sheetPdf = await send('Page.printToPDF', { printBackground: false, preferCSSPageSize: true });
     const sheetInfo = pdfInfo(Buffer.from(sheetPdf.result.data, 'base64'));
@@ -367,9 +373,14 @@ async function testBedtimeApp(port) {
 
     // Mặc định: 1 tờ A4 chứa cả truyện (7 khung: bìa + 5 trang + lời nhắn), chữ in đè tranh
     const comicBed = await evaluate(`(() => {
-      const sheets = document.querySelectorAll('#printSheets .pb-sheet--comic').length;
+      const allSheets = [...document.querySelectorAll('#printSheets .pb-sheet--comic')];
+      const sheets = allSheets.length;
       const panels = document.querySelectorAll('#printSheets .pb-panel').length;
-      const sheetRatio = sheets ? +(document.querySelector('#printSheets .pb-sheet').getBoundingClientRect().width / document.querySelector('#printSheets .pb-sheet').getBoundingClientRect().height).toFixed(3) : null;
+      const realPanels = [...document.querySelectorAll('#printSheets .pb-panel')].filter(p => !p.classList.contains('pb-panel--blank')).length;
+      const blanks = document.querySelectorAll('#printSheets .pb-panel--blank').length;
+      const gridCols = allSheets.map(s => getComputedStyle(s).gridTemplateColumns.split(' ').length);
+      const gridRows = allSheets.map(s => getComputedStyle(s).gridTemplateRows.split(' ').length);
+      const sheetRatio = sheets ? +(allSheets[0].getBoundingClientRect().width / allSheets[0].getBoundingClientRect().height).toFixed(3) : null;
       const firstArt = document.querySelector('#printSheets .pb-panel--content .pb-panel-art');
       const firstCap = document.querySelector('#printSheets .pb-panel--content .pb-panel-cap');
       const firstText = document.querySelector('#printSheets .pb-panel--content .pb-panel-text');
@@ -377,7 +388,7 @@ async function testBedtimeApp(port) {
       const cr = firstCap ? firstCap.getBoundingClientRect() : null;
       const cs = firstText ? getComputedStyle(firstText) : null;
       return {
-        sheets, panels, sheetRatio,
+        sheets, panels, realPanels, blanks, gridCols, gridRows, sheetRatio,
         captionOverArt: ar && cr ? (cr.top >= ar.top && cr.bottom <= ar.bottom + 1) : false,
         textColor: cs ? cs.color : '',
         textShadow: cs ? cs.textShadow !== 'none' : false,
@@ -388,17 +399,20 @@ async function testBedtimeApp(port) {
     })()`);
     console.log('comic sheet (bedtime):', JSON.stringify(comicBed));
     assert(comicBed.mode === 'sheet', `bedtime default mode sheet: ${comicBed.mode}`);
-    assert(comicBed.sheets === 1, `bedtime comic sheet count: ${comicBed.sheets}`);
-    assert(comicBed.panels === 7, `bedtime comic panels: ${comicBed.panels}`);
+    assert(comicBed.sheets === 2, `bedtime comic sheet count: ${comicBed.sheets} (7 khung / 6 khung moi to)`);
+    assert(comicBed.realPanels === 7, `bedtime comic real panels: ${comicBed.realPanels}`);
+    assert(comicBed.blanks === 5, `bedtime comic blanks: ${comicBed.blanks} (to 2 co 1 khung thuc + 5 o trong)`);
+    assert(comicBed.gridCols.every(c => c === 2), `bedtime comic cols max 2: ${comicBed.gridCols}`);
+    assert(comicBed.gridRows.every(r => r === 3), `bedtime comic rows max 3: ${comicBed.gridRows}`);
     assert(comicBed.sheetRatio > 1.38 && comicBed.sheetRatio < 1.45, `bedtime comic A4 landscape: ${comicBed.sheetRatio}`);
     assert(comicBed.captionOverArt, 'bedtime comic: caption over art');
     assert(comicBed.textColor === 'rgb(58, 42, 30)', `bedtime comic text brown: ${comicBed.textColor}`);
     assert(comicBed.textShadow, 'bedtime comic halo shadow');
-    assert(comicBed.info.includes('1 tờ A4') && comicBed.info.includes('chữ in trên tranh'), `bedtime sheet info: ${comicBed.info}`);
+    assert(comicBed.info.includes('2 tờ A4') && comicBed.info.includes('2 cột × 3 hàng') && comicBed.info.includes('chữ in trên tranh'), `bedtime sheet info: ${comicBed.info}`);
     const comicBedPdf = await send('Page.printToPDF', { printBackground: false, preferCSSPageSize: true });
     const comicBedInfo = pdfInfo(Buffer.from(comicBedPdf.result.data, 'base64'));
-    assert(comicBedInfo.pages === 1, `bedtime comic sheet PDF pages ${comicBedInfo.pages} !== 1`);
-    console.log('bedtime comic sheet pdf:', comicBedInfo.pages, 'page');
+    assert(comicBedInfo.pages === 2, `bedtime comic sheet PDF pages ${comicBedInfo.pages} !== 2`);
+    console.log('bedtime comic sheet pdf:', comicBedInfo.pages, 'pages');
 
     // Chuyển sang spread để kiểm tra bố cục A5 bên dưới
     await evaluate("(() => { const s = document.querySelector('#printMode'); s.value = 'spread'; s.dispatchEvent(new Event('change', { bubbles: true })); return true; })()");
