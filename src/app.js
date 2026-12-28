@@ -3,7 +3,7 @@ import { renderPictureFrame } from './illustrations.js?v=4';
 import { GENERATED_PICTURE_IMAGE_KEYS } from './generated-picture-images.js';
 import { pictureAudio } from './audio.js?v=3';
 import { HOTSPOT_AUDIO_KEYS } from './hotspot-audio.js?v=3';
-import { createPrintBook } from './print-book.js?v=2';
+import { createPrintBook } from './print-book.js?v=3';
 
 const STORAGE_KEY = 'ke-chuyen-theo-tranh-v1';
 
@@ -152,7 +152,7 @@ const printBook = createPrintBook({
   infoEl: $('#printInfo'),
   hintEl: $('#printHint'),
   modeEl: $('#printMode'),
-  defaultMode: 'spread',
+  defaultMode: 'sheet',
   variant: 'picture',
   onBeforeOpen() {
     // In là thao tác chủ động: dừng audio/ghi âm để không lẫn tiếng.
